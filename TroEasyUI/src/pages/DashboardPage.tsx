@@ -1,5 +1,4 @@
 import { useNavigate } from "react-router-dom";
-import { useQuery } from "@tanstack/react-query";
 import {
   ArrowUpRight,
   Plus,
@@ -8,15 +7,12 @@ import {
   AlertCircle,
   Wrench,
 } from "lucide-react";
-import { getRoomOccupancyStats } from "../services/roomService.ts";
+import { useRoomOccupancyStats } from "../hooks/useRoom.ts";
 
 export default function DashboardPage() {
   const navigate = useNavigate();
 
-  const { data: stats } = useQuery({
-    queryKey: ["roomOccupancyStats"],
-    queryFn: () => getRoomOccupancyStats(),
-  });
+  const { data: stats } = useRoomOccupancyStats();
 
   const totalRooms = stats?.totalRooms ?? 17;
   const rentingRooms = stats?.rentingRooms ?? 11;

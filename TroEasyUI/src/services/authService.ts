@@ -1,7 +1,10 @@
 import { apiClient } from "./apiclient.ts";
+import type { LoginRequest, AuthResponse, UserResponse } from "../types/auth.ts";
 
-export const login = async ({ username, password }: { username: string; password: string }) => {
-    const response: any = await apiClient.post("/auth/login", { username, password });
+export type { LoginRequest, AuthResponse, UserResponse };
+
+export const login = async (data: LoginRequest): Promise<AuthResponse> => {
+    const response: any = await apiClient.post("/auth/login", data);
     const authData = response?.result || response?.data?.result;
 
     if (!authData?.accessToken) {
@@ -12,7 +15,7 @@ export const login = async ({ username, password }: { username: string; password
     return authData;
 };
 
-export const getCurrentUser = async () => {
+export const getCurrentUser = async (): Promise<UserResponse> => {
     const response: any = await apiClient.get("/auth/me");
     return response?.result || response?.data || response;
 };

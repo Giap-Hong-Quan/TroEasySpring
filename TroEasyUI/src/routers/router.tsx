@@ -2,6 +2,9 @@ import { createBrowserRouter, Navigate } from "react-router-dom";
 import ProtectedRoute from "../libs/ProtectedRoute.tsx";
 import MainLayout from "../layout/index.tsx";
 import DashboardPage from "../pages/DashboardPage.tsx";
+import RoomMap from "../pages/RoomMap.tsx";
+import TenantsPage from "../pages/TenantsPage.tsx";
+import MaintenancePage from "../pages/MaintenancePage.tsx";
 import LoginPage from "../pages/auth/LoginPage.tsx";
 
 const PlaceholderPage = ({ title }: { title: string }) => (
@@ -32,11 +35,11 @@ const router = createBrowserRouter([
                     },
                     {
                         path: "rooms",
-                        element: <PlaceholderPage title="Sơ đồ phòng" />,
+                        element: <RoomMap />,
                     },
                     {
                         path: "tenants",
-                        element: <PlaceholderPage title="Khách thuê" />,
+                        element: <TenantsPage />,
                     },
                     {
                         path: "contracts",
@@ -52,7 +55,7 @@ const router = createBrowserRouter([
                     },
                     {
                         path: "maintenance",
-                        element: <PlaceholderPage title="Bảo trì" />,
+                        element: <MaintenancePage />,
                     },
                 ],
             },

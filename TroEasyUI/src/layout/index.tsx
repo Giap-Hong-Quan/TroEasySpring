@@ -34,7 +34,7 @@ export default function Index() {
       />
       <div className="min-h-screen lg:ml-[252px]">
         <Header pageTitle={activePage} onMenuClick={() => setSidebarOpen(true)} />
-        <main className="mx-auto w-full max-w-[1640px] px-1 py-2 sm:px-1 lg:px-1 lg:py-3">
+        <main className="mx-auto w-full max-w-[1640px] px-2 py-2 sm:px-2 lg:px-2 lg:py-3">
           <Outlet />
         </main>
       </div>
