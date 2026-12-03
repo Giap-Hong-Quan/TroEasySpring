@@ -68,9 +68,9 @@ export default function CheckoutTenantModal({
             />
 
             {/* Modal Card chuẩn phong cách TroEasy */}
-            <div className="relative z-10 w-full max-w-[500px] rounded-[24px] bg-white shadow-2xl border border-[#ebeaf2] overflow-hidden transition-all animate-in fade-in zoom-in-95 duration-150">
+            <div className="relative z-10 w-full max-w-[500px] rounded-[20px] bg-white shadow-2xl border border-[#ebeaf2] overflow-hidden transition-all animate-in fade-in zoom-in-95 duration-150">
                 {/* Header */}
-                <div className="flex items-center justify-between border-b border-[#f0f0f6] px-6 py-4.5 bg-white">
+                <div className="flex items-center justify-between border-b border-[#eeeff6] px-6 py-4.5 bg-white">
                     <div className="flex items-center gap-3">
                         <div
                             className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl ${

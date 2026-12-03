@@ -27,7 +27,6 @@ import {
   Shirt,
   Tv,
   Box,
-  Loader2,
 } from "lucide-react";
 
 // Hooks & Types của dự án TroEasy
@@ -35,6 +34,7 @@ import { useRoomDetail, useUpdateRoom, useDeleteRoom } from "../hooks/useRoom.ts
 import { useTenants } from "../hooks/useTenant.ts";
 import { useBlocksByArea } from "../hooks/useBlock.ts";
 import CreateTenantModal from "./CreateTenantModal.tsx";
+import LoadingSpinner from "./LoadingSpinner.tsx";
 import type { RoomResponse, RoomStatus } from "../types/room.ts";
 import type { AreaResponse } from "../types/area.ts";
 import type { TenantResponse } from "../types/tenant.ts";
@@ -337,9 +337,8 @@ export default function RoomDetailModal({
         >
           {/* Loading Overlay */}
           {(isFetchingRoom || updateRoomMutation.isPending) && (
-            <div className="absolute inset-0 z-30 flex flex-col items-center justify-center bg-white/70 backdrop-blur-2xs">
-              <Loader2 className="animate-spin text-[#ff6d1b]" size={36} />
-              <p className="mt-2 text-xs font-semibold text-[#8c92a6]">Đang tải dữ liệu...</p>
+            <div className="absolute inset-0 z-30 flex flex-col items-center justify-center bg-white/80 backdrop-blur-[2px]">
+              <LoadingSpinner size="lg" text="Đang tải dữ liệu phòng..." />
             </div>
           )}
 

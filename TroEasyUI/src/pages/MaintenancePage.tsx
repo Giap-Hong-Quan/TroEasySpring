@@ -1,6 +1,5 @@
 import { useMemo, useState } from "react";
 import {
-  Loader2,
   MapPin,
   Pencil,
   Plus,
@@ -10,6 +9,7 @@ import {
 } from "lucide-react";
 import AreaSearchDropdown from "../components/AreaSearchDropdown.tsx";
 import CreateMaintenanceModal from "../components/CreateMaintenanceModal.tsx";
+import LoadingSpinner from "../components/LoadingSpinner.tsx";
 import { useAreas } from "../hooks/useArea.ts";
 import { useRooms } from "../hooks/useRoom.ts";
 import {
@@ -112,14 +112,14 @@ export default function MaintenancePage() {
   };
 
   return (
-    <div className="w-full space-y-4 px-2 py-3 lg:px-4 lg:py-4">
+    <div className="min-h-full space-y-4 text-[#20243c]">
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-[20px] font-extrabold tracking-tight text-[#20243c] sm:text-[22px]">
+          <h1 className="text-[20px] font-extrabold tracking-[-0.5px] text-[#24283d]">
             Bảo trì
           </h1>
-          <p className="mt-0.5 text-xs text-[#8c92a6]">
+          <p className="mt-0.5 text-[12px] text-[#969baa]">
             Theo dõi các công việc sửa chữa, bảo trì phòng trọ ·{" "}
             <span className="font-semibold text-[#ff6d1b]">
               {summary.totalCount}
@@ -194,10 +194,7 @@ export default function MaintenancePage() {
 
       {/* Card Grid */}
       {isLoading ? (
-        <div className="flex h-56 items-center justify-center rounded-2xl border border-[#ebeaf3] bg-white text-xs text-[#8c92a6]">
-          <Loader2 size={18} className="mr-2 animate-spin text-[#ff6d1b]" />
-          Đang tải danh sách bảo trì...
-        </div>
+        <LoadingSpinner size="lg" text="Đang tải danh sách bảo trì..." variant="card" />
       ) : isError ? (
         <div className="rounded-2xl border border-rose-200 bg-rose-50 p-8 text-center text-xs text-rose-600">
           Không tải được dữ liệu bảo trì. Vui lòng thử lại.

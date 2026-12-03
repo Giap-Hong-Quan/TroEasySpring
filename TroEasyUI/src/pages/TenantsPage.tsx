@@ -4,7 +4,6 @@ import {
     Phone,
     MapPin,
     Building2,
-    Loader2,
     CreditCard,
     Crown,
     LogOut,
@@ -19,6 +18,7 @@ import { useAreas } from "../hooks/useArea.ts";
 import type { TenantResponse } from "../types/tenant.ts";
 import type { AreaResponse } from "../types/area.ts";
 import CheckoutTenantModal from "../components/CheckoutTenantModal.tsx";
+import LoadingSpinner from "../components/LoadingSpinner.tsx";
 
 // [TẠM COMMENT]: Các component modal dự án khác chưa có trong dự án TroEasy sẽ làm sau
 // import SelectRepresentativeModal from "../components/SelectRepresentativeModal.jsx";
@@ -138,14 +138,14 @@ export default function TenantsPage({
     }, [areasData, areaQuery]);
 
     return (
-        <div className="w-full space-y-4 px-2 py-3 lg:px-4 lg:py-4">
+        <div className="min-h-full space-y-4 text-[#20243c]">
             {/* Tiêu đề trang */}
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                    <h1 className="text-[20px] font-extrabold tracking-tight text-[#20243c] sm:text-[22px]">
+                    <h1 className="text-[20px] font-extrabold tracking-[-0.5px] text-[#24283d]">
                         Danh sách khách thuê
                     </h1>
-                    <p className="mt-0.5 text-xs text-[#8c92a6]">
+                    <p className="mt-0.5 text-[12px] text-[#969baa]">
                         Quản lý khách thuê và hồ sơ cư trú · <span className="font-semibold text-[#ff6d1b]">{tenantsData.length}</span> khách trong hệ thống
                     </p>
                 </div>
@@ -271,10 +271,7 @@ export default function TenantsPage({
             {/* Bảng danh sách khách thuê */}
             <div className="overflow-hidden rounded-2xl border border-[#ebeaf3] bg-white shadow-[0_4px_20px_rgba(31,33,87,0.03)]">
                 {isLoadingTenants ? (
-                    <div className="flex h-64 flex-col items-center justify-center gap-2">
-                        <Loader2 className="animate-spin text-[#ff6d1b]" size={30} />
-                        <p className="text-xs text-[#8c92a6]">Đang tải danh sách khách thuê...</p>
-                    </div>
+                    <LoadingSpinner size="lg" text="Đang tải danh sách khách thuê..." />
                 ) : isTenantsError ? (
                     <div className="p-8 text-center text-xs text-[#dd5262]">
                         Không thể tải danh sách khách thuê. Vui lòng kiểm tra lại kết nối mạng hoặc server!

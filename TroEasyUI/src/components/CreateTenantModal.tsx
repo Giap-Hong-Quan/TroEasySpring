@@ -133,11 +133,11 @@ export default function CreateTenantModal({
       onClick={onClose}
     >
       <div
-        className="relative w-full max-w-[540px] rounded-[24px] border border-[#e7e7ef] bg-white shadow-2xl transition-all"
+        className="relative w-full max-w-[540px] rounded-[20px] border border-[#ebeaf2] bg-white shadow-2xl overflow-hidden transition-all"
         onClick={(event) => event.stopPropagation()}
       >
         {/* Header Modal */}
-        <div className="flex items-center justify-between border-b border-[#f0f0f6] px-6 py-4.5 rounded-t-[24px] bg-white">
+        <div className="flex items-center justify-between border-b border-[#eeeff6] px-6 py-4.5 rounded-t-[20px] bg-white">
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#fff4ee] text-[#ff6d1b]">
               <UserPlus size={20} />

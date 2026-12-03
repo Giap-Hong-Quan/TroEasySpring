@@ -6,6 +6,7 @@ import AreaRoomCard from "../components/AreaRoomCard.tsx";
 import CreateAreaModal from "../components/CreateAreaModal.tsx";
 import CreateRoomModal from "../components/CreateRoomModal.tsx";
 import RoomDetailModal from "../components/RoomDetailModal.tsx";
+import LoadingSpinner from "../components/LoadingSpinner.tsx";
 import { useAreas } from "../hooks/useArea.ts";
 import { useRooms } from "../hooks/useRoom.ts";
 import type { AreaResponse } from "../types/area.ts";
@@ -215,9 +216,7 @@ export default function RoomMap() {
 
       {/* Loading state */}
       {isLoading && (
-        <div className="rounded-xl border border-[#e7e7ef] bg-white px-4 py-8 text-center text-xs text-[#858ba0]">
-          Đang tải dữ liệu khu vực và sơ đồ phòng trọ...
-        </div>
+        <LoadingSpinner size="lg" text="Đang tải dữ liệu khu vực và sơ đồ phòng trọ..." />
       )}
 
       {/* Error state */}
