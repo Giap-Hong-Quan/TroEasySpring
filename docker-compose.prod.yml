@@ -1,0 +1,18 @@
+services:
+  troeasy-api:
+    image: ghcr.io/giap-hong-quan/troeasy-api:latest
+    container_name: troeasy_api
+    restart: unless-stopped
+    env_file:
+      - .env
+    ports:
+      - "127.0.0.1:8000:8000"
+
+  troeasy-ui:
+    image: ghcr.io/giap-hong-quan/troeasy-ui:latest
+    container_name: troeasy_ui
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3000:80"
+    depends_on:
+      - troeasy-api
