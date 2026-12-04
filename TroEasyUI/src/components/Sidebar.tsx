@@ -3,8 +3,8 @@ import { useNavigate } from "react-router-dom";
 import logo from "../assets/logo.png";
 import { useCurrentUser, useLogout } from "../hooks/useAuth.ts";
 import {
-  LayoutGrid, House, UsersRound, FileText, Zap, CreditCard,
-  Wrench, ChartNoAxesCombined, ChartColumnIncreasing,
+  LayoutGrid, House, UsersRound, FileText, Zap,
+  Wrench,
   X, MoreHorizontal, UserRound, LogOut, type LucideIcon
 } from "lucide-react";
 
@@ -29,12 +29,7 @@ const groups: NavGroup[] = [
   ]},
   { title: "VẬN HÀNH", items: [
     { label: "Điện & nước", icon: Zap, path: "/utilities" },
-    { label: "Hóa đơn & thu tiền", icon: CreditCard, path: "/invoices" },
     { label: "Bảo trì", icon: Wrench, path: "/maintenance" },
-  ]},
-  { title: "PHÂN TÍCH", items: [
-    { label: "Lời / Lỗ", icon: ChartNoAxesCombined },
-    { label: "Báo cáo", icon: ChartColumnIncreasing },
   ]},
 ];
 
