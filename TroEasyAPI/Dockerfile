@@ -1,15 +1,12 @@
-# Stage 1: Build JAR (Java 21)
+# Stage 1: Build JAR (Java 21 + Maven 3.9.9)
 FROM maven:3.9.9-eclipse-temurin-21 AS build
 WORKDIR /app
 
 COPY pom.xml .
-COPY .mvn .mvn
-COPY mvnw .
-RUN sed -i 's/\r$//' mvnw && chmod +x mvnw
-RUN ./mvnw dependency:go-offline -B
+RUN mvn dependency:resolve dependency:resolve-plugins -B
 
 COPY src src
-RUN ./mvnw clean package -DskipTests -B
+RUN mvn clean package -DskipTests -B
 
 # Stage 2: Runtime
 FROM eclipse-temurin:21-jre-alpine
