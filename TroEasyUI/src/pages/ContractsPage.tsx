@@ -2,7 +2,6 @@ import { useMemo, useState } from "react";
 import type { ElementType } from "react";
 import {
   Search,
-  FilePlus2,
   FileText,
   FileCheck2,
   CalendarClock,
@@ -189,18 +188,6 @@ export default function ContractsPage() {
             Quản lý hợp đồng thuê phòng, thời hạn và gia hạn
           </p>
         </div>
-
-        <button
-          type="button"
-          onClick={() => {
-            // [TẠM COMMENT]: Mở CreateContractModal khi đã tạo
-            // setIsCreateOpen(true);
-          }}
-          className="inline-flex h-8 items-center justify-center gap-1 rounded-[8px] bg-[#ff6d1b] px-3 text-[11.5px] font-semibold text-white transition-colors hover:bg-[#e65c0e] cursor-pointer shadow-xs"
-        >
-          <FilePlus2 size={13} />
-          Tạo hợp đồng
-        </button>
       </div>
 
       {/* Stats */}
@@ -417,7 +404,7 @@ export default function ContractsPage() {
                           Chưa có hợp đồng nào
                         </p>
                         <p className="mt-1 text-[11px] text-[#9095aa]">
-                          Bấm &ldquo;Tạo hợp đồng&rdquo; để lập hợp đồng thuê phòng đầu tiên.
+                          Mở chi tiết phòng trong Sơ đồ phòng để tạo hợp đồng thuê phòng.
                         </p>
                       </div>
                     </td>

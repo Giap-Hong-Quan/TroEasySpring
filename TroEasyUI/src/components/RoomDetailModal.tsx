@@ -27,13 +27,18 @@ import {
   Shirt,
   Tv,
   Box,
+  FilePlus2,
+  FileCheck2,
+  FileText,
 } from "lucide-react";
 
 // Hooks & Types của dự án TroEasy
 import { useRoomDetail, useUpdateRoom, useDeleteRoom } from "../hooks/useRoom.ts";
 import { useTenants } from "../hooks/useTenant.ts";
+import { useContracts } from "../hooks/useContract.ts";
 import { useBlocksByArea } from "../hooks/useBlock.ts";
 import CreateTenantModal from "./CreateTenantModal.tsx";
+import CreateContractModal from "./CreateContractModal.tsx";
 import LoadingSpinner from "./LoadingSpinner.tsx";
 import type { RoomResponse, RoomStatus } from "../types/room.ts";
 import type { AreaResponse } from "../types/area.ts";
@@ -172,6 +177,20 @@ export default function RoomDetailModal({
     return allTenants.filter((t: TenantResponse) => Number(t.roomId) === Number(roomId));
   }, [allTenants, roomId]);
 
+  // 2b. Kiểm tra phòng đã có hợp đồng (active / draft) hay chưa
+  const { data: allContracts = [] } = useContracts();
+  const existingContract = useMemo(() => {
+    if (!roomId) return null;
+    return (
+      allContracts.find(
+        (c) =>
+          Number(c.roomId) === Number(roomId) &&
+          (c.status === "active" || c.status === "draft")
+      ) || null
+    );
+  }, [allContracts, roomId]);
+  const hasContract = Boolean(existingContract);
+
   // 3. Lấy danh sách dãy của khu để chọn khi sửa
   const areaId = area?.id || currentRoom?.areaId;
   const { data: blocks = [] } = useBlocksByArea(areaId);
@@ -190,6 +209,7 @@ export default function RoomDetailModal({
   const [customAssetInput, setCustomAssetInput] = useState("");
   const [isConfirmDeleteOpen, setIsConfirmDeleteOpen] = useState(false);
   const [isAddTenantOpen, setIsAddTenantOpen] = useState(false);
+  const [isCreateContractOpen, setIsCreateContractOpen] = useState(false);
 
   // Khóa cuộn trang và lắng nghe phím ESC để đóng
   useEffect(() => {
@@ -197,6 +217,8 @@ export default function RoomDetailModal({
       if (e.key === "Escape") {
         if (isConfirmDeleteOpen) {
           setIsConfirmDeleteOpen(false);
+        } else if (isCreateContractOpen) {
+          setIsCreateContractOpen(false);
         } else if (isAddTenantOpen) {
           setIsAddTenantOpen(false);
         } else {
@@ -212,7 +234,7 @@ export default function RoomDetailModal({
       document.body.style.overflow = "";
       window.removeEventListener("keydown", handleKeyDown);
     };
-  }, [isOpen, onClose, isConfirmDeleteOpen, isAddTenantOpen]);
+  }, [isOpen, onClose, isConfirmDeleteOpen, isAddTenantOpen, isCreateContractOpen]);
 
   // Reset & đồng bộ state khi mở hoặc phòng thay đổi
   useEffect(() => {
@@ -416,7 +438,7 @@ export default function RoomDetailModal({
           <div className="grid grid-cols-1 gap-5 bg-white p-5 sm:p-6 md:grid-cols-5">
             {/* CỘT TRÁI: KHÁCH ĐANG CƯ TRÚ (CHIẾM 3 CỘT) */}
             <div className="flex flex-col space-y-3.5 md:col-span-3 min-h-0">
-              <div className="flex items-center justify-between shrink-0">
+              <div className="flex flex-wrap items-center justify-between gap-2 shrink-0">
                 <h3 className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#20243c]">
                   <Users size={15} className="text-[#ff6d1b]" />
                   Khách đang cư trú
@@ -425,14 +447,37 @@ export default function RoomDetailModal({
                   </span>
                 </h3>
 
-                <button
-                  type="button"
-                  onClick={() => setIsAddTenantOpen(true)}
-                  className="inline-flex h-7.5 items-center gap-1 rounded-lg bg-[#ff6d1b] px-2.5 text-[11.5px] font-semibold text-white shadow-2xs transition hover:bg-[#e65c0e] active:scale-95 cursor-pointer"
-                >
-                  <UserPlus size={12} />
-                  Thêm người
-                </button>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    disabled={hasContract}
+                    onClick={() => {
+                      if (!hasContract) setIsCreateContractOpen(true);
+                    }}
+                    title={
+                      existingContract
+                        ? `Phòng đã có hợp đồng ${existingContract.contractNumber}`
+                        : "Tạo hợp đồng cho phòng này"
+                    }
+                    className={`inline-flex h-7.5 items-center gap-1 rounded-lg border px-2.5 text-[11.5px] font-semibold transition ${
+                      hasContract
+                        ? "cursor-not-allowed border-[#e5e6ee] bg-[#f3f4f8] text-[#9aa0b4]"
+                        : "cursor-pointer border-[#ffcfb5] bg-[#fff7f2] text-[#ff6d1b] hover:bg-[#ffede2] active:scale-95"
+                    }`}
+                  >
+                    {hasContract ? <FileCheck2 size={12} /> : <FilePlus2 size={12} />}
+                    {hasContract ? "Đã có hợp đồng" : "Tạo hợp đồng"}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setIsAddTenantOpen(true)}
+                    className="inline-flex h-7.5 items-center gap-1 rounded-lg bg-[#ff6d1b] px-2.5 text-[11.5px] font-semibold text-white shadow-2xs transition hover:bg-[#e65c0e] active:scale-95 cursor-pointer"
+                  >
+                    <UserPlus size={12} />
+                    Thêm người
+                  </button>
+                </div>
               </div>
 
               {/* Cảnh báo chưa có người đại diện */}
@@ -696,6 +741,15 @@ export default function RoomDetailModal({
                         subvalue={area?.address}
                       />
                       <InfoItem
+                        icon={FileText}
+                        label="Hợp đồng"
+                        value={
+                          existingContract
+                            ? `${existingContract.contractNumber} (${existingContract.status === "active" ? "Đang hiệu lực" : "Bản nháp"})`
+                            : "Chưa có hợp đồng"
+                        }
+                      />
+                      <InfoItem
                         icon={CalendarClock}
                         label="Cập nhật gần nhất"
                         value={formatDate(currentRoom.updatedAt, true)}
@@ -852,6 +906,15 @@ export default function RoomDetailModal({
         onClose={() => setIsAddTenantOpen(false)}
         area={area}
         room={currentRoom}
+      />
+
+      {/* ================= MODAL TẠO HỢP ĐỒNG CHO PHÒNG ================= */}
+      <CreateContractModal
+        isOpen={isCreateContractOpen}
+        onClose={() => setIsCreateContractOpen(false)}
+        room={currentRoom}
+        area={area}
+        tenants={sortedTenants}
       />
     </>
   );
