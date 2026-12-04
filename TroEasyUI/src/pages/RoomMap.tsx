@@ -105,28 +105,19 @@ export default function RoomMap() {
 
   return (
     <div className="min-h-full space-y-4 text-[#20243c]">
-      {/* Page Heading & Search Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-[20px] font-extrabold tracking-[-0.5px] text-[#24283d]">
-            Sơ đồ phòng
-          </h1>
-          <p className="mt-0.5 text-[12px] text-[#969baa]">
-            Quản lý trạng thái và thông tin phòng theo từng khu vực & dãy trọ
-          </p>
-        </div>
-
-        <button
-          type="button"
-          onClick={() => setIsCreateAreaOpen(true)}
-          className="inline-flex h-8 items-center justify-center gap-1 rounded-[8px] bg-[#ff6d1b] px-3 text-[12px] font-semibold text-white transition-colors hover:bg-[#e65c0e] shadow-xs"
-        >
-          <Plus size={13} /> Thêm khu
-        </button>
+      {/* Page Heading */}
+      <div>
+        <h1 className="text-[20px] font-extrabold tracking-[-0.5px] text-[#24283d]">
+          Sơ đồ phòng
+        </h1>
+        <p className="mt-0.5 text-[12px] text-[#969baa]">
+          Quản lý trạng thái và thông tin phòng theo từng khu vực & dãy trọ
+        </p>
       </div>
 
-      {/* Dropdown tìm kiếm & lọc nhanh theo khu */}
-      <div ref={areaSelectRef} className="relative w-full max-w-[260px]">
+      {/* Dropdown tìm kiếm & lọc nhanh theo khu + nút Thêm khu cùng hàng */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div ref={areaSelectRef} className="relative w-full max-w-[260px]">
         <Search
           size={14}
           className="pointer-events-none absolute left-2.5 top-[11px] text-[#a2a6b7]"
@@ -212,6 +203,15 @@ export default function RoomMap() {
             )}
           </div>
         )}
+        </div>
+
+        <button
+          type="button"
+          onClick={() => setIsCreateAreaOpen(true)}
+          className="inline-flex h-9 items-center justify-center gap-1 rounded-[9px] bg-[#ff6d1b] px-3.5 text-[12px] font-semibold text-white transition-colors hover:bg-[#e65c0e] shadow-xs cursor-pointer"
+        >
+          <Plus size={13} /> Thêm khu
+        </button>
       </div>
 
       {/* Loading state */}
