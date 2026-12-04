@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 import {
     Search,
     Phone,
@@ -8,15 +8,17 @@ import {
     Crown,
     LogOut,
     Calendar,
-    ChevronDown,
     Home,
 } from "lucide-react";
 
 // Hooks & Types của dự án TroEasy
 import { useTenants, useDeleteTenant } from "../hooks/useTenant.ts";
 import { useAreas } from "../hooks/useArea.ts";
+import { useRooms } from "../hooks/useRoom.ts";
 import type { TenantResponse } from "../types/tenant.ts";
-import type { AreaResponse } from "../types/area.ts";
+import type { RoomResponse } from "../types/room.ts";
+import AreaSearchDropdown from "../components/AreaSearchDropdown.tsx";
+import RoomSearchDropdown from "../components/RoomSearchDropdown.tsx";
 import CheckoutTenantModal from "../components/CheckoutTenantModal.tsx";
 import LoadingSpinner from "../components/LoadingSpinner.tsx";
 
@@ -44,29 +46,13 @@ export default function TenantsPage({
 }: TenantsPageProps) {
     const [searchTerm, setSearchTerm] = useState("");
     const [selectedAreaId, setSelectedAreaId] = useState<number | null>(null);
-    const [areaQuery, setAreaQuery] = useState("");
-    const [areaDropdownOpen, setAreaDropdownOpen] = useState(false);
+    const [selectedRoomId, setSelectedRoomId] = useState<number | null>(null);
     const [roleFilter, setRoleFilter] = useState<"all" | "rep" | "member">("all");
     const [tenantToCheckout, setTenantToCheckout] = useState<TenantResponse | null>(null);
 
     // [TẠM COMMENT]: State cho modal chi tiết & đổi đại diện (sẽ dùng khi tạo Modal)
     // const [selectedTenant, setSelectedTenant] = useState<TenantResponse | null>(null);
     // const [repPicker, setRepPicker] = useState<any>(null);
-
-    const areaSelectRef = useRef<HTMLDivElement>(null);
-
-    // Đóng dropdown khu vực khi click ra ngoài
-    useEffect(() => {
-        const handleClickOutside = (event: MouseEvent) => {
-            if (areaSelectRef.current && !areaSelectRef.current.contains(event.target as Node)) {
-                setAreaDropdownOpen(false);
-            }
-        };
-        if (areaDropdownOpen) {
-            document.addEventListener("mousedown", handleClickOutside);
-        }
-        return () => document.removeEventListener("mousedown", handleClickOutside);
-    }, [areaDropdownOpen]);
 
     // 1. Gọi hook lấy danh sách Khách thuê từ Backend TroEasy
     const {
@@ -75,8 +61,30 @@ export default function TenantsPage({
         isError: isTenantsError,
     } = useTenants();
 
-    // 2. Gọi hook lấy danh sách Khu vực
+    // 2. Gọi hook lấy danh sách Khu vực & Phòng
     const { data: areasData = [] } = useAreas();
+    const { data: roomsData = [] } = useRooms();
+
+    const handleSelectArea = (areaIdStr: string) => {
+        const nextAreaId = areaIdStr ? Number(areaIdStr) : null;
+        setSelectedAreaId(nextAreaId);
+
+        if (nextAreaId !== null && selectedRoomId !== null) {
+            const currentRoom = roomsData.find((r: RoomResponse) => r.id === selectedRoomId);
+            if (currentRoom && currentRoom.areaId !== nextAreaId) {
+                setSelectedRoomId(null);
+            }
+        }
+    };
+
+    const handleSelectRoom = (roomIdStr: string, roomObj: RoomResponse | null) => {
+        const nextRoomId = roomIdStr ? Number(roomIdStr) : null;
+        setSelectedRoomId(nextRoomId);
+
+        if (roomObj && selectedAreaId !== roomObj.areaId) {
+            setSelectedAreaId(roomObj.areaId);
+        }
+    };
 
     // 3. Hook xóa / trả phòng khách thuê
     const deleteTenantMutation = useDeleteTenant();
@@ -111,8 +119,9 @@ export default function TenantsPage({
         const query = searchTerm.trim().toLocaleLowerCase("vi");
 
         return tenantsData.filter((tenant: TenantResponse) => {
-            // Lọc theo khu
+            // Lọc theo khu & phòng
             const matchesArea = selectedAreaId === null || tenant.areaId === selectedAreaId;
+            const matchesRoom = selectedRoomId === null || tenant.roomId === selectedRoomId;
 
             // Lọc theo vai trò (Đại diện / Ở cùng)
             const matchesRole =
@@ -126,16 +135,9 @@ export default function TenantsPage({
 
             const matchesSearch = !query || searchableText.includes(query);
 
-            return matchesArea && matchesRole && matchesSearch;
+            return matchesArea && matchesRoom && matchesRole && matchesSearch;
         });
-    }, [tenantsData, searchTerm, selectedAreaId, roleFilter]);
-
-    // Lọc danh sách khu vực trong combobox
-    const filteredAreasList = useMemo(() => {
-        if (!areaQuery.trim()) return areasData;
-        const q = areaQuery.toLowerCase();
-        return areasData.filter((a: AreaResponse) => a.name.toLowerCase().includes(q));
-    }, [areasData, areaQuery]);
+    }, [tenantsData, searchTerm, selectedAreaId, selectedRoomId, roleFilter]);
 
     return (
         <div className="min-h-full space-y-4 text-[#20243c]">
@@ -168,65 +170,24 @@ export default function TenantsPage({
                     />
                 </div>
 
-                {/* Dropdown Lọc theo khu trọ (tích hợp chuẩn dữ liệu TroEasy) */}
-                <div ref={areaSelectRef} className="relative min-w-[180px]">
-                    <div
-                        onClick={() => setAreaDropdownOpen(!areaDropdownOpen)}
-                        className="flex h-9 cursor-pointer items-center justify-between rounded-xl border border-[#e5e6ee] bg-[#f9f9fc] px-3 text-[12px] text-[#20243c] transition hover:border-[#ff6d1b]"
-                    >
-                        <span className="truncate">
-                            {selectedAreaId !== null
-                                ? areasData.find((a: AreaResponse) => a.id === selectedAreaId)?.name || "Khu vực"
-                                : "Tất cả khu vực"}
-                        </span>
-                        <ChevronDown size={14} className="text-[#9da2b4]" />
-                    </div>
+                {/* Bộ lọc liên kết 2 chiều: Khu vực <-> Phòng */}
+                <AreaSearchDropdown
+                    areas={areasData}
+                    selectedAreaId={selectedAreaId ?? ""}
+                    onSelectArea={(areaId) => handleSelectArea(areaId)}
+                    className="min-w-[180px]"
+                    placeholder="Tất cả khu vực..."
+                />
 
-                    {areaDropdownOpen && (
-                        <div className="absolute left-0 top-10 z-20 w-60 rounded-xl border border-[#e8e9f0] bg-white p-1.5 shadow-xl">
-                            <input
-                                type="text"
-                                value={areaQuery}
-                                onChange={(e) => setAreaQuery(e.target.value)}
-                                placeholder="Tìm khu vực..."
-                                className="mb-1 h-8 w-full rounded-lg border border-[#e5e6ee] bg-[#f9f9fc] px-2 text-[11px] outline-none focus:border-[#ff6d1b]"
-                            />
-                            <div className="max-h-48 overflow-y-auto">
-                                <button
-                                    type="button"
-                                    onClick={() => {
-                                        setSelectedAreaId(null);
-                                        setAreaDropdownOpen(false);
-                                    }}
-                                    className={`w-full rounded-lg px-2.5 py-1.5 text-left text-[11.5px] transition ${
-                                        selectedAreaId === null
-                                            ? "bg-[#fff4ee] font-bold text-[#ff6d1b]"
-                                            : "hover:bg-[#f9f9fc] text-[#484d63]"
-                                    }`}
-                                >
-                                    Tất cả khu vực
-                                </button>
-                                {filteredAreasList.map((area: AreaResponse) => (
-                                    <button
-                                        key={area.id}
-                                        type="button"
-                                        onClick={() => {
-                                            setSelectedAreaId(area.id);
-                                            setAreaDropdownOpen(false);
-                                        }}
-                                        className={`w-full rounded-lg px-2.5 py-1.5 text-left text-[11.5px] transition ${
-                                            selectedAreaId === area.id
-                                                ? "bg-[#fff4ee] font-bold text-[#ff6d1b]"
-                                                : "hover:bg-[#f9f9fc] text-[#484d63]"
-                                        }`}
-                                    >
-                                        {area.name}
-                                    </button>
-                                ))}
-                            </div>
-                        </div>
-                    )}
-                </div>
+                <RoomSearchDropdown
+                    rooms={roomsData}
+                    areas={areasData}
+                    selectedAreaId={selectedAreaId}
+                    selectedRoomId={selectedRoomId}
+                    onSelectRoom={handleSelectRoom}
+                    className="min-w-[185px]"
+                    placeholder="Tất cả phòng..."
+                />
 
                 {/* Lọc theo vai trò (Tất cả / Đại diện / Ở cùng) */}
                 <div className="flex flex-wrap items-center gap-1 rounded-xl border border-[#e8e7f2] bg-[#f9f9fc] p-1">

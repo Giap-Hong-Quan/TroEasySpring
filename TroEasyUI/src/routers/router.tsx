@@ -4,6 +4,7 @@ import MainLayout from "../layout/index.tsx";
 import DashboardPage from "../pages/DashboardPage.tsx";
 import RoomMap from "../pages/RoomMap.tsx";
 import TenantsPage from "../pages/TenantsPage.tsx";
+import ContractsPage from "../pages/ContractsPage.tsx";
 import MaintenancePage from "../pages/MaintenancePage.tsx";
 import LoginPage from "../pages/auth/LoginPage.tsx";
 
@@ -43,7 +44,7 @@ const router = createBrowserRouter([
                     },
                     {
                         path: "contracts",
-                        element: <PlaceholderPage title="Hợp đồng" />,
+                        element: <ContractsPage />,
                     },
                     {
                         path: "utilities",

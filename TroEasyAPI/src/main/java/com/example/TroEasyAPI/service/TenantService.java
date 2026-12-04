@@ -58,14 +58,14 @@ public class TenantService {
         return tenantMapper.toResponse(savedTenant);
     }
 
-    // Lấy danh sách khách thuê: 1 hàm xử lý mọi case (khu, đại diện, từ khóa)
+    // Lấy danh sách khách thuê: 1 hàm xử lý mọi case (khu, phòng, đại diện, từ khóa)
     @Transactional(readOnly = true)
-    public List<TenantResponse> getAllTenants(Long areaId, Boolean isRepresentative, String keyword) {
+    public List<TenantResponse> getAllTenants(Long areaId, Long roomId, Boolean isRepresentative, String keyword) {
         String pattern = (keyword != null && !keyword.trim().isEmpty())
                 ? "%" + keyword.trim().toLowerCase() + "%"
                 : null;
 
-        List<Tenant> tenants = tenantRepository.searchTenants(areaId, isRepresentative, pattern);
+        List<Tenant> tenants = tenantRepository.searchTenants(areaId, roomId, isRepresentative, pattern);
         return tenantMapper.toResponseList(tenants);
     }
 

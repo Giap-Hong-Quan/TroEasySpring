@@ -30,6 +30,7 @@ export interface TenantResponse {
 
 export interface TenantFilterParams {
     areaId?: number;
+    roomId?: number;
     isRepresentative?: boolean;
     keyword?: string;
 }

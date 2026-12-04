@@ -39,9 +39,10 @@ public class TenantController {
     @GetMapping
     public ResponseEntity<ApiResponse<List<TenantResponse>>> getAllTenants(
             @RequestParam(required = false) Long areaId,
+            @RequestParam(required = false) Long roomId,
             @RequestParam(required = false) Boolean isRepresentative,
             @RequestParam(required = false) String keyword) {
-        List<TenantResponse> tenants = tenantService.getAllTenants(areaId, isRepresentative, keyword);
+        List<TenantResponse> tenants = tenantService.getAllTenants(areaId, roomId, isRepresentative, keyword);
         return ResponseEntity.ok(ApiResponse.success("Lấy danh sách khách thuê thành công", tenants));
     }
 

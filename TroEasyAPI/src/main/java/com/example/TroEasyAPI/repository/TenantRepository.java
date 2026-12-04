@@ -13,12 +13,13 @@ import com.example.TroEasyAPI.entity.Tenant;
 @Repository
 public interface TenantRepository extends JpaRepository<Tenant, Long> {
 
-    // 1 hàm duy nhất xử lý toàn bộ: lấy tất cả, lọc theo khu, theo đại diện, tìm theo tên/CCCD/SĐT/phòng hoặc kết hợp
+    // 1 hàm duy nhất xử lý toàn bộ: lấy tất cả, lọc theo khu, theo phòng, theo đại diện, tìm theo tên/CCCD/SĐT/phòng hoặc kết hợp
     @Query("SELECT t FROM Tenant t " +
            "LEFT JOIN FETCH t.room r " +
            "LEFT JOIN FETCH r.area a " +
            "LEFT JOIN FETCH r.block b " +
            "WHERE (:areaId IS NULL OR a.id = :areaId) " +
+           "  AND (:roomId IS NULL OR r.id = :roomId) " +
            "  AND (:isRepresentative IS NULL OR t.isRepresentative = :isRepresentative) " +
            "  AND (:pattern IS NULL " +
            "       OR LOWER(t.fullName) LIKE :pattern " +
@@ -27,6 +28,7 @@ public interface TenantRepository extends JpaRepository<Tenant, Long> {
            "       OR LOWER(r.name) LIKE :pattern) " +
            "ORDER BY t.id DESC")
     List<Tenant> searchTenants(@Param("areaId") Long areaId,
+                              @Param("roomId") Long roomId,
                               @Param("isRepresentative") Boolean isRepresentative,
                               @Param("pattern") String pattern);
 
