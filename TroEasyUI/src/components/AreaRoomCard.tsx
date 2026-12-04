@@ -20,8 +20,9 @@ import CreateBlockForm from "./CreateBlockForm.tsx";
 import type { AreaResponse } from "../types/area.ts";
 import type { RoomResponse, RoomStatus } from "../types/room.ts";
 
-// [TẠM COMMENT]: Các component modal chưa được phát triển trong dự án
-// import AreaExpenseModal from "./AreaExpenseModal.jsx";
+import AreaExpenseModal from "./AreaExpenseModal.tsx";
+
+// [TẠM COMMENT]: Modal tiện ích điện nước chưa có API trong dự án
 // import AreaUtilityModal from "./AreaUtilityModal.jsx";
 
 const ROOM_STATUS: Record<
@@ -107,8 +108,8 @@ export default function AreaRoomCard({
     useState<BlockPendingDelete | null>(null);
   const [isConfirmDeleteAreaOpen, setIsConfirmDeleteAreaOpen] = useState(false);
 
-  // [TẠM COMMENT]: State các modal tiện ích chưa có
-  // const [isExpenseModalOpen, setIsExpenseModalOpen] = useState(false);
+  const [isExpenseModalOpen, setIsExpenseModalOpen] = useState(false);
+  // [TẠM COMMENT]: State modal điện nước chưa có API
   // const [isUtilityModalOpen, setIsUtilityModalOpen] = useState(false);
 
   // Thống kê số lượng phòng theo từng trạng thái
@@ -221,13 +222,12 @@ export default function AreaRoomCard({
 
         {/* Action buttons */}
         <div className="flex flex-wrap items-center gap-1.5 sm:shrink-0">
-          {/* [TẠM COMMENT UI NÀY]: Chưa có API/Modal Khoản chi & Điện nước */}
           <button
             type="button"
-            onClick={() => toast("Tính năng Khoản chi đang được phát triển!", { icon: "ℹ️" })}
-            className="inline-flex h-8 items-center justify-center gap-1 rounded-[8px] border border-[#e5e6ef] bg-white px-2.5 text-[11.5px] font-semibold text-[#66697c] transition-colors hover:bg-slate-50 opacity-75"
+            onClick={() => setIsExpenseModalOpen(true)}
+            className="inline-flex h-8 items-center justify-center gap-1 rounded-[8px] border border-[#e5e6ef] bg-white px-2.5 text-[11.5px] font-semibold text-[#474c66] transition-colors hover:border-[#ffcfb5] hover:bg-[#fff7f2] hover:text-[#ff6d1b] cursor-pointer"
           >
-            <ReceiptText size={12} className="text-amber-600" /> Khoản chi
+            <ReceiptText size={12} className="text-[#ff6d1b]" /> Khoản chi
           </button>
           <button
             type="button"
@@ -519,12 +519,13 @@ export default function AreaRoomCard({
         </div>
       </Modal>
 
-      {/* [TẠM COMMENT]: Các modal chi phí và tiện ích chưa có API
       <AreaExpenseModal
         isOpen={isExpenseModalOpen}
         onClose={() => setIsExpenseModalOpen(false)}
         area={area}
       />
+
+      {/* [TẠM COMMENT]: Modal tiện ích chưa có API
       <AreaUtilityModal
         isOpen={isUtilityModalOpen}
         onClose={() => setIsUtilityModalOpen(false)}
