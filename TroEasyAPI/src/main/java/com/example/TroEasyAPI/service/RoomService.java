@@ -4,6 +4,7 @@ import java.util.List;
 
 import org.springframework.stereotype.Service;
 
+import com.example.TroEasyAPI.dto.room.RoomOccupancyStatsResponse;
 import com.example.TroEasyAPI.dto.room.RoomRequest;
 import com.example.TroEasyAPI.dto.room.RoomResponse;
 import com.example.TroEasyAPI.entity.Area;
@@ -116,6 +117,15 @@ public class RoomService {
             throw new NotFoundException("Phòng trọ không tồn tại!");
         }
         roomRepository.deleteById(id);
+    }
+
+    // Thống kê tỷ lệ lấp đầy phòng
+    public RoomOccupancyStatsResponse getOccupancyStats() {
+        List<Room> rooms = roomRepository.findAll();
+        long total = rooms.size();
+        long renting = rooms.stream().filter(r -> r.getStatus() == RoomStatus.renting).count();
+        int rate = total > 0 ? (int) Math.round(renting * 100.0 / total) : 0;
+        return new RoomOccupancyStatsResponse(total, renting, rate);
     }
 
 }

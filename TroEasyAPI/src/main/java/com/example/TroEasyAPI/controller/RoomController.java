@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.example.TroEasyAPI.common.ApiResponse;
+import com.example.TroEasyAPI.dto.room.RoomOccupancyStatsResponse;
 import com.example.TroEasyAPI.dto.room.RoomRequest;
 import com.example.TroEasyAPI.dto.room.RoomResponse;
 import com.example.TroEasyAPI.service.RoomService;
@@ -40,6 +41,11 @@ public class RoomController {
             @RequestParam(required = false) Long blockId) {
         List<RoomResponse> rooms = roomService.getAllRooms(areaId, blockId);
         return ResponseEntity.ok(ApiResponse.success("Lấy danh sách phòng thành công", rooms));
+    }
+
+    @GetMapping("/stats/occupancy")
+    public ResponseEntity<ApiResponse<RoomOccupancyStatsResponse>> getOccupancyStats() {
+        return ResponseEntity.ok(ApiResponse.success("Lấy thống kê lấp đầy thành công", roomService.getOccupancyStats()));
     }
 
     @GetMapping("/{id}")
