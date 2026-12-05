@@ -8,7 +8,6 @@ import {
   AlertTriangle,
   ReceiptText,
 } from "lucide-react";
-import toast from "react-hot-toast";
 
 // Hooks React Query của dự án TroEasy
 import { useDeleteArea } from "../hooks/useArea.ts";
@@ -21,9 +20,7 @@ import type { AreaResponse } from "../types/area.ts";
 import type { RoomResponse, RoomStatus } from "../types/room.ts";
 
 import AreaExpenseModal from "./AreaExpenseModal.tsx";
-
-// [TẠM COMMENT]: Modal tiện ích điện nước chưa có API trong dự án
-// import AreaUtilityModal from "./AreaUtilityModal.jsx";
+import AreaUtilityModal from "./AreaUtilityModal.tsx";
 
 const ROOM_STATUS: Record<
   RoomStatus,
@@ -109,8 +106,7 @@ export default function AreaRoomCard({
   const [isConfirmDeleteAreaOpen, setIsConfirmDeleteAreaOpen] = useState(false);
 
   const [isExpenseModalOpen, setIsExpenseModalOpen] = useState(false);
-  // [TẠM COMMENT]: State modal điện nước chưa có API
-  // const [isUtilityModalOpen, setIsUtilityModalOpen] = useState(false);
+  const [isUtilityModalOpen, setIsUtilityModalOpen] = useState(false);
 
   // Thống kê số lượng phòng theo từng trạng thái
   const statusCounts = useMemo(() => {
@@ -231,10 +227,10 @@ export default function AreaRoomCard({
           </button>
           <button
             type="button"
-            onClick={() => toast("Tính năng Nhập điện nước đang được phát triển!", { icon: "ℹ️" })}
-            className="inline-flex h-8 items-center justify-center gap-1 rounded-[8px] border border-[#e5e6ef] bg-white px-2.5 text-[11.5px] font-semibold text-[#66697c] transition-colors hover:bg-slate-50 opacity-75"
+            onClick={() => setIsUtilityModalOpen(true)}
+            className="inline-flex h-8 items-center justify-center gap-1 rounded-[8px] border border-[#e5e6ef] bg-white px-2.5 text-[11.5px] font-semibold text-[#474c66] transition-colors hover:border-[#ffcfb5] hover:bg-[#fff7f2] hover:text-[#ff6d1b] cursor-pointer"
           >
-            <Zap size={12} className="text-orange-500" /> Nhập điện nước
+            <Zap size={12} className="text-[#ff6d1b]" /> Nhập điện nước
           </button>
 
           <button
@@ -525,13 +521,11 @@ export default function AreaRoomCard({
         area={area}
       />
 
-      {/* [TẠM COMMENT]: Modal tiện ích chưa có API
       <AreaUtilityModal
         isOpen={isUtilityModalOpen}
         onClose={() => setIsUtilityModalOpen(false)}
         area={area}
       />
-      */}
     </section>
   );
 }

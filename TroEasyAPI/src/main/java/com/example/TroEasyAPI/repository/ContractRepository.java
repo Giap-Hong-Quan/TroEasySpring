@@ -22,6 +22,8 @@ public interface ContractRepository extends JpaRepository<Contract, Long> {
 
     boolean existsByRoomIdAndStatusAndIdNot(Long roomId, ContractStatus status, Long id);
 
+    Optional<Contract> findFirstByRoomIdAndStatusOrderByIdDesc(Long roomId, ContractStatus status);
+
     @Query("SELECT c FROM Contract c " +
            "LEFT JOIN FETCH c.room r " +
            "LEFT JOIN FETCH r.area a " +

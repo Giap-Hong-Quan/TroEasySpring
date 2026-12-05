@@ -5,6 +5,7 @@ import DashboardPage from "../pages/DashboardPage.tsx";
 import RoomMap from "../pages/RoomMap.tsx";
 import TenantsPage from "../pages/TenantsPage.tsx";
 import ContractsPage from "../pages/ContractsPage.tsx";
+import UtilitiesPage from "../pages/UtilitiesPage.tsx";
 import MaintenancePage from "../pages/MaintenancePage.tsx";
 import LoginPage from "../pages/auth/LoginPage.tsx";
 
@@ -48,7 +49,7 @@ const router = createBrowserRouter([
                     },
                     {
                         path: "utilities",
-                        element: <PlaceholderPage title="Điện & nước" />,
+                        element: <UtilitiesPage />,
                     },
                     {
                         path: "invoices",
