@@ -15,6 +15,8 @@ public interface AreaMapper {
 
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "isActive", ignore = true)
+    @Mapping(target = "elecUnitPrice", ignore = true)
+    @Mapping(target = "waterUnitPrice", ignore = true)
     @Mapping(target = "createdAt", ignore = true)
     @Mapping(target = "updatedAt", ignore = true)
     Area toEntity(AreaRequest request);
@@ -25,6 +27,8 @@ public interface AreaMapper {
 
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "isActive", ignore = true)
+    @Mapping(target = "elecUnitPrice", ignore = true)
+    @Mapping(target = "waterUnitPrice", ignore = true)
     @Mapping(target = "createdAt", ignore = true)
     @Mapping(target = "updatedAt", ignore = true)
     void updateArea(AreaRequest request, @MappingTarget Area area);

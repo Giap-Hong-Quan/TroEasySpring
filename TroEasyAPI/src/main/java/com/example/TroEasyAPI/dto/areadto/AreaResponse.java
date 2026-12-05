@@ -1,5 +1,6 @@
 package com.example.TroEasyAPI.dto.areadto;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 public record AreaResponse(
@@ -7,6 +8,8 @@ public record AreaResponse(
         String name,
         String address,
         Boolean isActive,
+        BigDecimal elecUnitPrice,
+        BigDecimal waterUnitPrice,
         LocalDateTime createdAt,
         LocalDateTime updatedAt
 ) {}

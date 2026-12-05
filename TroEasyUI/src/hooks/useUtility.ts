@@ -2,11 +2,15 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import toast from "react-hot-toast";
 import {
     getUtilitySheet,
+    updateUtilityPrices,
     bulkSaveUtilityReadings,
     deleteUtilityReading,
 } from "../services/utilityService.ts";
+import { AREA_KEYS } from "./useArea.ts";
+import { DASHBOARD_KEYS } from "./useDashboard.ts";
 import type {
     UtilityBulkSaveRequest,
+    UtilityPricesRequest,
     UtilitySheetParams,
 } from "../types/utility.ts";
 
@@ -25,6 +29,27 @@ export const useUtilitySheet = (params: UtilitySheetParams, enabled = true) => {
     });
 };
 
+// Hook cập nhật đơn giá điện nước của khu trọ
+export const useUpdateUtilityPrices = () => {
+    const queryClient = useQueryClient();
+
+    return useMutation({
+        mutationFn: (data: UtilityPricesRequest) => updateUtilityPrices(data),
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: UTILITY_KEYS.all });
+            queryClient.invalidateQueries({ queryKey: AREA_KEYS.all });
+            toast.success("Đã cập nhật đơn giá điện nước!");
+        },
+        onError: (error: any) => {
+            const message =
+                error?.response?.data?.message ||
+                error?.message ||
+                "Cập nhật đơn giá thất bại.";
+            toast.error(message);
+        },
+    });
+};
+
 // Hook lưu hàng loạt chỉ số điện nước
 export const useBulkSaveUtilityReadings = () => {
     const queryClient = useQueryClient();
@@ -33,6 +58,8 @@ export const useBulkSaveUtilityReadings = () => {
         mutationFn: (data: UtilityBulkSaveRequest) => bulkSaveUtilityReadings(data),
         onSuccess: (res, variables) => {
             queryClient.invalidateQueries({ queryKey: UTILITY_KEYS.all });
+            queryClient.invalidateQueries({ queryKey: AREA_KEYS.all });
+            queryClient.invalidateQueries({ queryKey: DASHBOARD_KEYS.all });
             toast.success(
                 `Đã lưu chỉ số điện nước Tháng ${variables.month}/${variables.year} cho ${res?.savedCount || 0} phòng!`
             );
@@ -55,6 +82,7 @@ export const useDeleteUtilityReading = () => {
         mutationFn: (id: number) => deleteUtilityReading(id),
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: UTILITY_KEYS.all });
+            queryClient.invalidateQueries({ queryKey: DASHBOARD_KEYS.all });
             toast.success("Đã xóa bản ghi điện nước.");
         },
         onError: (error: any) => {

@@ -8,6 +8,8 @@ export interface AreaResponse {
     name: string;
     address: string;
     isActive?: boolean;
+    elecUnitPrice?: number;
+    waterUnitPrice?: number;
     createdAt?: string;
     updatedAt?: string;
 }

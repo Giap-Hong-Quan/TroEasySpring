@@ -1,5 +1,6 @@
 package com.example.TroEasyAPI.entity;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
@@ -34,6 +35,12 @@ public class Area {
 
     @Column(nullable = false)
     private Boolean isActive = true; // Trạng thái hoạt động (mặc định true)
+
+    @Column(nullable = false, precision = 12, scale = 2)
+    private BigDecimal elecUnitPrice = new BigDecimal("3500"); // Đơn giá điện mặc định của khu (đ/kWh)
+
+    @Column(nullable = false, precision = 12, scale = 2)
+    private BigDecimal waterUnitPrice = new BigDecimal("20000"); // Đơn giá nước mặc định của khu (đ/m3)
 
     @CreationTimestamp
     @Column(updatable = false)

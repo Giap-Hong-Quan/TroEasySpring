@@ -8,6 +8,7 @@ import {
   Trash2,
   Building2,
   TriangleAlert,
+  Calculator,
 } from "lucide-react";
 import toast from "react-hot-toast";
 
@@ -16,6 +17,7 @@ import CustomSelect from "./CustomSelect.tsx";
 import LoadingSpinner from "./LoadingSpinner.tsx";
 import {
   useUtilitySheet,
+  useUpdateUtilityPrices,
   useBulkSaveUtilityReadings,
   useDeleteUtilityReading,
 } from "../hooks/useUtility.ts";
@@ -65,6 +67,13 @@ export default function AreaUtilityModal({
   );
   const [filterStatus, setFilterStatus] = useState<"" | "recorded" | "unrecorded">("");
   const [drafts, setDrafts] = useState<Record<number, RowDraft>>({});
+  const [elecUnitPriceInput, setElecUnitPriceInput] = useState(() =>
+    String(area?.elecUnitPrice ?? 3500)
+  );
+  const [waterUnitPriceInput, setWaterUnitPriceInput] = useState(() =>
+    String(area?.waterUnitPrice ?? 20000)
+  );
+  const [pricesModified, setPricesModified] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const [deletingId, setDeletingId] = useState<number | null>(null);
 
@@ -93,6 +102,7 @@ export default function AreaUtilityModal({
       setSelectedAreaId(area?.id ? String(area.id) : defaultAreaId || "");
       setFilterStatus("");
       setDrafts({});
+      setPricesModified(false);
       setErrorMessage("");
     }
     return () => {
@@ -103,6 +113,7 @@ export default function AreaUtilityModal({
 
   useEffect(() => {
     setDrafts({});
+    setPricesModified(false);
     setErrorMessage("");
   }, [activeAreaId, month, year]);
 
@@ -115,6 +126,17 @@ export default function AreaUtilityModal({
     Boolean(isOpen)
   );
 
+  useEffect(() => {
+    if (!sheetData || pricesModified) return;
+    if (sheetData.elecUnitPrice !== undefined && sheetData.elecUnitPrice !== null) {
+      setElecUnitPriceInput(String(sheetData.elecUnitPrice));
+    }
+    if (sheetData.waterUnitPrice !== undefined && sheetData.waterUnitPrice !== null) {
+      setWaterUnitPriceInput(String(sheetData.waterUnitPrice));
+    }
+  }, [sheetData, pricesModified]);
+
+  const updatePricesMutation = useUpdateUtilityPrices();
   const saveMutation = useBulkSaveUtilityReadings();
   const deleteMutation = useDeleteUtilityReading();
 
@@ -138,6 +160,20 @@ export default function AreaUtilityModal({
 
   const getRowValues = (item: UtilitySheetItemResponse): RowDraft => {
     const d = drafts[item.roomId];
+    const isLocked = item.status === "invoiced" || item.status === "paid";
+    const resolvedElecPrice =
+      pricesModified && !isLocked
+        ? elecUnitPriceInput
+        : item.isRecorded
+          ? String(item.electricity.unitPrice ?? elecUnitPriceInput)
+          : elecUnitPriceInput;
+    const resolvedWaterPrice =
+      pricesModified && !isLocked
+        ? waterUnitPriceInput
+        : item.isRecorded
+          ? String(item.water.unitPrice ?? waterUnitPriceInput)
+          : waterUnitPriceInput;
+
     return {
       elecOld: d?.elecOld !== undefined ? d.elecOld : String(item.electricity.oldIndex ?? 0),
       elecNew:
@@ -146,7 +182,7 @@ export default function AreaUtilityModal({
           : item.isRecorded && item.electricity.newIndex !== null && item.electricity.newIndex !== undefined
             ? String(item.electricity.newIndex)
             : "",
-      elecPrice: d?.elecPrice !== undefined ? d.elecPrice : String(item.electricity.unitPrice ?? 3500),
+      elecPrice: d?.elecPrice !== undefined ? d.elecPrice : resolvedElecPrice,
       waterOld: d?.waterOld !== undefined ? d.waterOld : String(item.water.oldIndex ?? 0),
       waterNew:
         d?.waterNew !== undefined
@@ -154,7 +190,7 @@ export default function AreaUtilityModal({
           : item.isRecorded && item.water.newIndex !== null && item.water.newIndex !== undefined
             ? String(item.water.newIndex)
             : "",
-      waterPrice: d?.waterPrice !== undefined ? d.waterPrice : String(item.water.unitPrice ?? 20000),
+      waterPrice: d?.waterPrice !== undefined ? d.waterPrice : resolvedWaterPrice,
     };
   };
 
@@ -207,7 +243,7 @@ export default function AreaUtilityModal({
       totalWaterAmount,
       totalAmount: totalElecAmount + totalWaterAmount,
     };
-  }, [filteredItems, drafts]);
+  }, [filteredItems, drafts, elecUnitPriceInput, waterUnitPriceInput, pricesModified]);
 
   const monthOptions = useMemo(
     () =>
@@ -229,15 +265,64 @@ export default function AreaUtilityModal({
 
   if (!isOpen) return null;
 
+  const handleSaveUnitPrices = () => {
+    setErrorMessage("");
+    if (!activeAreaId) {
+      setErrorMessage("Vui lòng chọn 1 khu trọ cụ thể để lưu đơn giá mặc định.");
+      return;
+    }
+    const elecPriceNum = Number(elecUnitPriceInput);
+    const waterPriceNum = Number(waterUnitPriceInput);
+    if (
+      elecUnitPriceInput === "" ||
+      Number.isNaN(elecPriceNum) ||
+      elecPriceNum < 0 ||
+      waterUnitPriceInput === "" ||
+      Number.isNaN(waterPriceNum) ||
+      waterPriceNum < 0
+    ) {
+      setErrorMessage("Đơn giá điện và nước phải là số không âm.");
+      return;
+    }
+
+    updatePricesMutation.mutate(
+      {
+        areaId: Number(activeAreaId),
+        elecUnitPrice: elecPriceNum,
+        waterUnitPrice: waterPriceNum,
+      },
+      {
+        onSuccess: () => {
+          setPricesModified(false);
+        },
+      }
+    );
+  };
+
   const handleSave = (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMessage("");
+
+    const elecPriceNum = Number(elecUnitPriceInput);
+    const waterPriceNum = Number(waterUnitPriceInput);
+    if (
+      elecUnitPriceInput === "" ||
+      Number.isNaN(elecPriceNum) ||
+      elecPriceNum < 0 ||
+      waterUnitPriceInput === "" ||
+      Number.isNaN(waterPriceNum) ||
+      waterPriceNum < 0
+    ) {
+      setErrorMessage("Đơn giá điện và nước không được để trống hoặc âm.");
+      return;
+    }
 
     const readingsToSave: UtilityBulkItemRequest[] = [];
     for (const item of filteredItems) {
       const v = getRowValues(item);
       const hasChanged = Boolean(drafts[item.roomId]);
       const hasBothNew = v.elecNew !== "" && v.waterNew !== "";
+      const isLocked = item.status === "invoiced" || item.status === "paid";
 
       if (!hasBothNew) {
         if (hasChanged && (v.elecNew !== "" || v.waterNew !== "")) {
@@ -267,7 +352,7 @@ export default function AreaUtilityModal({
         return;
       }
 
-      if (hasChanged || !item.isRecorded) {
+      if (hasChanged || !item.isRecorded || (pricesModified && !isLocked)) {
         readingsToSave.push({
           roomId: item.roomId,
           electricity: {
@@ -285,12 +370,19 @@ export default function AreaUtilityModal({
     }
 
     if (readingsToSave.length === 0) {
+      if (pricesModified && activeAreaId) {
+        handleSaveUnitPrices();
+        return;
+      }
       toast("Chưa có chỉ số mới hoặc thay đổi nào để lưu.");
       return;
     }
 
     saveMutation.mutate(
       {
+        areaId: activeAreaId ? Number(activeAreaId) : undefined,
+        elecUnitPrice: elecPriceNum,
+        waterUnitPrice: waterPriceNum,
         month,
         year,
         readings: readingsToSave,
@@ -298,6 +390,7 @@ export default function AreaUtilityModal({
       {
         onSuccess: () => {
           setDrafts({});
+          setPricesModified(false);
           setErrorMessage("");
           onClose();
         },
@@ -325,7 +418,7 @@ export default function AreaUtilityModal({
       onClick={onClose}
     >
       <div
-        className="flex max-h-[90vh] w-full max-w-5xl flex-col overflow-hidden rounded-[24px] border border-[#e7e7ef] bg-white shadow-2xl"
+        className="flex max-h-[90vh] w-full max-w-[1220px] flex-col overflow-hidden rounded-[24px] border border-[#e7e7ef] bg-white shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header gradient cam chuẩn TroEasy */}
@@ -419,6 +512,72 @@ export default function AreaUtilityModal({
             </div>
           </div>
 
+          {/* Thanh cấu hình đơn giá / công thức tính tiền */}
+          <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-[#f0f0f6] bg-white px-6 py-2.5">
+            <div className="flex flex-wrap items-center gap-3">
+              <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#3e435b]">
+                <Calculator size={13} className="text-[#ff6d1b]" />
+                Công thức tính:
+              </span>
+
+              {/* Đơn giá điện */}
+              <label className="flex items-center gap-1.5 rounded-xl border border-amber-200 bg-amber-50/50 px-2.5 py-1 text-xs">
+                <Zap size={12} className="text-amber-500" />
+                <span className="font-semibold text-amber-800">Điện:</span>
+                <input
+                  type="number"
+                  min={0}
+                  step={100}
+                  value={elecUnitPriceInput}
+                  onChange={(e) => {
+                    setElecUnitPriceInput(e.target.value);
+                    setPricesModified(true);
+                  }}
+                  className="h-6 w-20 rounded-md border border-amber-200 bg-white px-2 text-center text-xs font-bold text-[#20243c] outline-none focus:border-[#ff6d1b] [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+                />
+                <span className="text-[11px] font-medium text-[#7c8297]">đ/kWh</span>
+              </label>
+
+              {/* Đơn giá nước */}
+              <label className="flex items-center gap-1.5 rounded-xl border border-sky-200 bg-sky-50/50 px-2.5 py-1 text-xs">
+                <Droplets size={12} className="text-sky-500" />
+                <span className="font-semibold text-sky-800">Nước:</span>
+                <input
+                  type="number"
+                  min={0}
+                  step={500}
+                  value={waterUnitPriceInput}
+                  onChange={(e) => {
+                    setWaterUnitPriceInput(e.target.value);
+                    setPricesModified(true);
+                  }}
+                  className="h-6 w-20 rounded-md border border-sky-200 bg-white px-2 text-center text-xs font-bold text-[#20243c] outline-none focus:border-[#ff6d1b] [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+                />
+                <span className="text-[11px] font-medium text-[#7c8297]">đ/m³</span>
+              </label>
+
+              <span className="hidden text-[11px] text-[#8c92a6] md:inline">
+                (Thành tiền = (Số mới − Số cũ) × Đơn giá)
+              </span>
+            </div>
+
+            {activeAreaId && pricesModified && (
+              <button
+                type="button"
+                disabled={updatePricesMutation.isPending}
+                onClick={handleSaveUnitPrices}
+                className="inline-flex h-7.5 items-center gap-1 rounded-lg border border-[#ffcfb5] bg-[#fff7f2] px-2.5 text-[11px] font-bold text-[#ff6d1b] transition hover:bg-[#ffede2] disabled:opacity-60 cursor-pointer"
+              >
+                {updatePricesMutation.isPending ? (
+                  <Loader2 size={12} className="animate-spin" />
+                ) : (
+                  <Check size={12} />
+                )}
+                Lưu đơn giá khu
+              </button>
+            )}
+          </div>
+
           {/* Nội dung bảng nhập */}
           <div className="flex-1 overflow-y-auto px-6 py-4">
             {errorMessage && (
@@ -443,8 +602,8 @@ export default function AreaUtilityModal({
                     <tr className="border-b border-[#eeeff6] bg-[#fafafd] text-[11px] font-bold text-[#54596e]">
                       <th className="px-3.5 py-2.5">Phòng / Khách</th>
                       <th
-                        colSpan={3}
-                        className="border-l border-[#eeeff6] bg-amber-50/60 px-3 py-2 text-center text-amber-700"
+                        colSpan={4}
+                        className="border-l border-[#eeeff6] bg-amber-50/60 px-2 py-2 text-center text-amber-700"
                       >
                         <span className="inline-flex items-center gap-1">
                           <Zap size={12} className="text-amber-500" />
@@ -452,8 +611,8 @@ export default function AreaUtilityModal({
                         </span>
                       </th>
                       <th
-                        colSpan={3}
-                        className="border-l border-[#eeeff6] bg-sky-50/60 px-3 py-2 text-center text-sky-700"
+                        colSpan={4}
+                        className="border-l border-[#eeeff6] bg-sky-50/60 px-2 py-2 text-center text-sky-700"
                       >
                         <span className="inline-flex items-center gap-1">
                           <Droplets size={12} className="text-sky-500" />
@@ -466,17 +625,19 @@ export default function AreaUtilityModal({
                     </tr>
                     <tr className="border-b border-[#eeeff6] bg-[#fcfcfe] text-[10.5px] font-semibold text-[#8c92a6]">
                       <th className="px-3.5 py-1.5">Mã phòng</th>
-                      <th className="w-24 border-l border-[#eeeff6] px-2 py-1.5 text-center">
+                      <th className="w-20 border-l border-[#eeeff6] px-1.5 py-1.5 text-center">
                         Số cũ
                       </th>
-                      <th className="w-28 px-2 py-1.5 text-center">Số mới (T{month})</th>
-                      <th className="w-24 px-2 py-1.5 text-center">Tiêu thụ</th>
-                      <th className="w-24 border-l border-[#eeeff6] px-2 py-1.5 text-center">
+                      <th className="w-24 px-1.5 py-1.5 text-center">Số mới (T{month})</th>
+                      <th className="w-18 px-1.5 py-1.5 text-center">Tiêu thụ</th>
+                      <th className="w-24 px-1.5 py-1.5 text-center">Tiền điện</th>
+                      <th className="w-20 border-l border-[#eeeff6] px-1.5 py-1.5 text-center">
                         Số cũ
                       </th>
-                      <th className="w-28 px-2 py-1.5 text-center">Số mới (T{month})</th>
-                      <th className="w-24 px-2 py-1.5 text-center">Tiêu thụ</th>
-                      <th className="w-32 border-l border-[#eeeff6] px-3.5 py-1.5 text-right">
+                      <th className="w-24 px-1.5 py-1.5 text-center">Số mới (T{month})</th>
+                      <th className="w-18 px-1.5 py-1.5 text-center">Tiêu thụ</th>
+                      <th className="w-24 px-1.5 py-1.5 text-center">Tiền nước</th>
+                      <th className="w-36 whitespace-nowrap border-l border-[#eeeff6] px-3.5 py-1.5 text-right">
                         Điện + Nước
                       </th>
                     </tr>
@@ -528,35 +689,29 @@ export default function AreaUtilityModal({
                           </td>
 
                           {/* Điện: Số cũ */}
-                          <td className="border-l border-[#eeeff6] px-2 py-2 text-center">
+                          <td className="border-l border-[#eeeff6] px-2 py-2.5 text-center align-top">
                             <input
                               type="number"
-                              min={0}
-                              readOnly={hasPrev || isLocked}
+                              disabled
+                              readOnly
+                              tabIndex={-1}
                               title={
                                 hasPrev
                                   ? `Tự động lấy từ số mới Tháng ${item.prevPeriod!.month}/${item.prevPeriod!.year}`
-                                  : "Nhập chỉ số cũ ban đầu"
+                                  : "Chỉ số cũ tự động từ kỳ trước (mặc định 0)"
                               }
                               value={v.elecOld}
-                              onChange={(e) =>
-                                handleFieldChange(item, "elecOld", e.target.value)
-                              }
-                              className={`h-8 w-20 rounded-lg border border-[#e5e6ee] px-2 text-center text-xs font-semibold outline-none ${
-                                hasPrev || isLocked
-                                  ? "cursor-not-allowed bg-[#f2f3f8] text-[#6d7388]"
-                                  : "bg-[#f8f9fc] text-[#54596e] focus:border-[#ff6d1b] focus:bg-white"
-                              }`}
+                              className="pointer-events-none h-8 w-20 select-none rounded-lg border border-[#e5e6ee] bg-[#f2f3f8] px-2 text-center text-xs font-semibold text-[#6d7388] outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
                             />
                             {hasPrev && (
-                              <p className="mt-0.5 text-[9.5px] text-[#9298aa]">
+                              <p className="mt-1 text-[9.5px] leading-none text-[#9298aa]">
                                 Từ T{item.prevPeriod!.month}
                               </p>
                             )}
                           </td>
 
                           {/* Điện: Số mới */}
-                          <td className="px-2 py-2 text-center">
+                          <td className="px-2 py-2.5 text-center align-top">
                             <input
                               type="number"
                               min={0}
@@ -566,7 +721,7 @@ export default function AreaUtilityModal({
                               onChange={(e) =>
                                 handleFieldChange(item, "elecNew", e.target.value)
                               }
-                              className={`h-8 w-24 rounded-lg border px-2 text-center text-xs font-bold outline-none placeholder:font-normal placeholder:text-[#b4b9c9] transition ${
+                              className={`h-8 w-24 rounded-lg border px-2 text-center text-xs font-bold outline-none placeholder:font-normal placeholder:text-[#b4b9c9] transition [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none ${
                                 eInvalid
                                   ? "border-rose-400 bg-rose-50 text-rose-600"
                                   : v.elecNew !== ""
@@ -577,53 +732,55 @@ export default function AreaUtilityModal({
                           </td>
 
                           {/* Điện: Tiêu thụ */}
-                          <td className="px-2 py-2 text-center font-bold text-amber-600">
+                          <td className="px-1.5 py-2.5 text-center align-top font-bold text-amber-600">
                             {eInvalid ? (
-                              <span className="text-[10.5px] text-rose-600">
+                              <span className="inline-flex h-8 items-center text-[10.5px] text-rose-600">
                                 Mới &lt; Cũ
                               </span>
                             ) : eNew === null ? (
-                              <span className="text-[#b4b9c9]">—</span>
+                              <span className="inline-flex h-8 items-center text-[#b4b9c9]">
+                                —
+                              </span>
                             ) : (
-                              <div>
-                                <span>{eUsage}</span>
-                                <p className="text-[10px] font-normal text-[#9298aa]">
-                                  {formatVnd(eAmount)}
-                                </p>
-                              </div>
+                              <span className="inline-flex h-8 items-center whitespace-nowrap">
+                                {eUsage} kWh
+                              </span>
                             )}
                           </td>
 
+                          {/* Điện: Tiền điện */}
+                          <td className="px-1.5 py-2.5 text-center align-top font-semibold text-[#20243c]">
+                            <span className="inline-flex h-8 items-center whitespace-nowrap">
+                              {eNew !== null && !eInvalid ? formatVnd(eAmount) : (
+                                <span className="text-[#b4b9c9]">—</span>
+                              )}
+                            </span>
+                          </td>
+
                           {/* Nước: Số cũ */}
-                          <td className="border-l border-[#eeeff6] px-2 py-2 text-center">
+                          <td className="border-l border-[#eeeff6] px-2 py-2.5 text-center align-top">
                             <input
                               type="number"
-                              min={0}
-                              readOnly={hasPrev || isLocked}
+                              disabled
+                              readOnly
+                              tabIndex={-1}
                               title={
                                 hasPrev
                                   ? `Tự động lấy từ số mới Tháng ${item.prevPeriod!.month}/${item.prevPeriod!.year}`
-                                  : "Nhập chỉ số cũ ban đầu"
+                                  : "Chỉ số cũ tự động từ kỳ trước (mặc định 0)"
                               }
                               value={v.waterOld}
-                              onChange={(e) =>
-                                handleFieldChange(item, "waterOld", e.target.value)
-                              }
-                              className={`h-8 w-20 rounded-lg border border-[#e5e6ee] px-2 text-center text-xs font-semibold outline-none ${
-                                hasPrev || isLocked
-                                  ? "cursor-not-allowed bg-[#f2f3f8] text-[#6d7388]"
-                                  : "bg-[#f8f9fc] text-[#54596e] focus:border-[#ff6d1b] focus:bg-white"
-                              }`}
+                              className="pointer-events-none h-8 w-20 select-none rounded-lg border border-[#e5e6ee] bg-[#f2f3f8] px-2 text-center text-xs font-semibold text-[#6d7388] outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
                             />
                             {hasPrev && (
-                              <p className="mt-0.5 text-[9.5px] text-[#9298aa]">
+                              <p className="mt-1 text-[9.5px] leading-none text-[#9298aa]">
                                 Từ T{item.prevPeriod!.month}
                               </p>
                             )}
                           </td>
 
                           {/* Nước: Số mới */}
-                          <td className="px-2 py-2 text-center">
+                          <td className="px-2 py-2.5 text-center align-top">
                             <input
                               type="number"
                               min={0}
@@ -633,7 +790,7 @@ export default function AreaUtilityModal({
                               onChange={(e) =>
                                 handleFieldChange(item, "waterNew", e.target.value)
                               }
-                              className={`h-8 w-24 rounded-lg border px-2 text-center text-xs font-bold outline-none placeholder:font-normal placeholder:text-[#b4b9c9] transition ${
+                              className={`h-8 w-24 rounded-lg border px-2 text-center text-xs font-bold outline-none placeholder:font-normal placeholder:text-[#b4b9c9] transition [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none ${
                                 wInvalid
                                   ? "border-rose-400 bg-rose-50 text-rose-600"
                                   : v.waterNew !== ""
@@ -644,27 +801,35 @@ export default function AreaUtilityModal({
                           </td>
 
                           {/* Nước: Tiêu thụ */}
-                          <td className="px-2 py-2 text-center font-bold text-sky-600">
+                          <td className="px-1.5 py-2.5 text-center align-top font-bold text-sky-600">
                             {wInvalid ? (
-                              <span className="text-[10.5px] text-rose-600">
+                              <span className="inline-flex h-8 items-center text-[10.5px] text-rose-600">
                                 Mới &lt; Cũ
                               </span>
                             ) : wNew === null ? (
-                              <span className="text-[#b4b9c9]">—</span>
+                              <span className="inline-flex h-8 items-center text-[#b4b9c9]">
+                                —
+                              </span>
                             ) : (
-                              <div>
-                                <span>{wUsage}</span>
-                                <p className="text-[10px] font-normal text-[#9298aa]">
-                                  {formatVnd(wAmount)}
-                                </p>
-                              </div>
+                              <span className="inline-flex h-8 items-center whitespace-nowrap">
+                                {wUsage} m³
+                              </span>
                             )}
                           </td>
 
+                          {/* Nước: Tiền nước */}
+                          <td className="px-1.5 py-2.5 text-center align-top font-semibold text-[#20243c]">
+                            <span className="inline-flex h-8 items-center whitespace-nowrap">
+                              {wNew !== null && !wInvalid ? formatVnd(wAmount) : (
+                                <span className="text-[#b4b9c9]">—</span>
+                              )}
+                            </span>
+                          </td>
+
                           {/* Tổng cộng của phòng */}
-                          <td className="border-l border-[#eeeff6] px-3.5 py-2 text-right">
-                            <div className="flex items-center justify-end gap-1.5">
-                              <span className="font-extrabold text-[#ff6d1b]">
+                          <td className="whitespace-nowrap border-l border-[#eeeff6] px-3.5 py-2.5 text-right align-top">
+                            <div className="flex h-8 items-center justify-end gap-1.5 whitespace-nowrap">
+                              <span className="whitespace-nowrap font-extrabold text-[#ff6d1b]">
                                 {eNew !== null && wNew !== null
                                   ? formatVnd(rowTotal)
                                   : "—"}
@@ -675,7 +840,7 @@ export default function AreaUtilityModal({
                                   title="Xóa bản ghi tháng này"
                                   disabled={deleteMutation.isPending}
                                   onClick={() => handleDeleteRow(item.readingId!)}
-                                  className="grid h-6 w-6 place-items-center rounded text-[#9da2b4] transition hover:bg-rose-50 hover:text-rose-600 disabled:opacity-50 cursor-pointer"
+                                  className="grid h-6 w-6 shrink-0 place-items-center rounded text-[#9da2b4] transition hover:bg-rose-50 hover:text-rose-600 disabled:opacity-50 cursor-pointer"
                                 >
                                   {deletingId === item.readingId &&
                                   deleteMutation.isPending ? (

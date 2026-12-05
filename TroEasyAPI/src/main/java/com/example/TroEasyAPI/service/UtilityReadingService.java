@@ -10,11 +10,14 @@ import java.util.Map;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.example.TroEasyAPI.dto.areadto.AreaResponse;
+import com.example.TroEasyAPI.dto.utility.MeterRequest;
 import com.example.TroEasyAPI.dto.utility.MeterResponse;
 import com.example.TroEasyAPI.dto.utility.PrevPeriodResponse;
 import com.example.TroEasyAPI.dto.utility.UtilityBulkItemRequest;
 import com.example.TroEasyAPI.dto.utility.UtilityBulkSaveRequest;
 import com.example.TroEasyAPI.dto.utility.UtilityBulkSaveResponse;
+import com.example.TroEasyAPI.dto.utility.UtilityPricesRequest;
 import com.example.TroEasyAPI.dto.utility.UtilityReadingRequest;
 import com.example.TroEasyAPI.dto.utility.UtilityReadingResponse;
 import com.example.TroEasyAPI.dto.utility.UtilitySheetItemResponse;
@@ -30,7 +33,9 @@ import com.example.TroEasyAPI.entity.UtilityReading.UtilityReadingStatus;
 import com.example.TroEasyAPI.exception.BadRequestException;
 import com.example.TroEasyAPI.exception.ConflictException;
 import com.example.TroEasyAPI.exception.NotFoundException;
+import com.example.TroEasyAPI.mapper.AreaMapper;
 import com.example.TroEasyAPI.mapper.UtilityReadingMapper;
+import com.example.TroEasyAPI.repository.AreaRepository;
 import com.example.TroEasyAPI.repository.ContractRepository;
 import com.example.TroEasyAPI.repository.RoomRepository;
 import com.example.TroEasyAPI.repository.TenantRepository;
@@ -46,10 +51,12 @@ public class UtilityReadingService {
     private static final BigDecimal DEFAULT_WATER_PRICE = new BigDecimal("20000");
 
     private final UtilityReadingRepository utilityReadingRepository;
+    private final AreaRepository areaRepository;
     private final RoomRepository roomRepository;
     private final ContractRepository contractRepository;
     private final TenantRepository tenantRepository;
     private final UtilityReadingMapper utilityReadingMapper;
+    private final AreaMapper areaMapper;
 
     private record ResolvedContext(Area area, Room room, Contract contract) {}
 
@@ -72,12 +79,22 @@ public class UtilityReadingService {
                     ? previous.getElectricity().getNewIndex()
                     : BigDecimal.ZERO);
         }
+        if (electricity.getUnitPrice() == null) {
+            electricity.setUnitPrice(context.area().getElecUnitPrice() != null
+                    ? context.area().getElecUnitPrice()
+                    : DEFAULT_ELEC_PRICE);
+        }
 
         MeterReading water = utilityReadingMapper.toMeterEntity(request.water());
         if (water.getOldIndex() == null) {
             water.setOldIndex(previous != null && previous.getWater() != null
                     ? previous.getWater().getNewIndex()
                     : BigDecimal.ZERO);
+        }
+        if (water.getUnitPrice() == null) {
+            water.setUnitPrice(context.area().getWaterUnitPrice() != null
+                    ? context.area().getWaterUnitPrice()
+                    : DEFAULT_WATER_PRICE);
         }
 
         UtilityReading entity = UtilityReading.builder()
@@ -165,12 +182,22 @@ public class UtilityReadingService {
                     ? existing.getElectricity().getOldIndex()
                     : BigDecimal.ZERO);
         }
+        if (electricity.getUnitPrice() == null) {
+            electricity.setUnitPrice(context.area().getElecUnitPrice() != null
+                    ? context.area().getElecUnitPrice()
+                    : DEFAULT_ELEC_PRICE);
+        }
 
         MeterReading water = utilityReadingMapper.toMeterEntity(request.water());
         if (water.getOldIndex() == null) {
             water.setOldIndex(existing.getWater() != null
                     ? existing.getWater().getOldIndex()
                     : BigDecimal.ZERO);
+        }
+        if (water.getUnitPrice() == null) {
+            water.setUnitPrice(context.area().getWaterUnitPrice() != null
+                    ? context.area().getWaterUnitPrice()
+                    : DEFAULT_WATER_PRICE);
         }
 
         existing.setArea(context.area());
@@ -219,6 +246,19 @@ public class UtilityReadingService {
         }
         if (year < 2000) {
             throw new BadRequestException("Năm không hợp lệ!");
+        }
+
+        BigDecimal sheetElecPrice = DEFAULT_ELEC_PRICE;
+        BigDecimal sheetWaterPrice = DEFAULT_WATER_PRICE;
+        if (areaId != null) {
+            Area selectedArea = areaRepository.findById(areaId)
+                    .orElseThrow(() -> new NotFoundException("Khu trọ không tồn tại!"));
+            if (selectedArea.getElecUnitPrice() != null) {
+                sheetElecPrice = selectedArea.getElecUnitPrice();
+            }
+            if (selectedArea.getWaterUnitPrice() != null) {
+                sheetWaterPrice = selectedArea.getWaterUnitPrice();
+            }
         }
 
         List<Room> rooms = roomRepository.findAllWithDetails(areaId);
@@ -275,26 +315,22 @@ public class UtilityReadingService {
                 waterResp = utilityReadingMapper.toMeterResponse(current.getWater());
                 totalAmount = current.getTotalAmount();
             } else {
+                BigDecimal areaElecPrice = room.getArea().getElecUnitPrice() != null
+                        ? room.getArea().getElecUnitPrice()
+                        : DEFAULT_ELEC_PRICE;
+                BigDecimal areaWaterPrice = room.getArea().getWaterUnitPrice() != null
+                        ? room.getArea().getWaterUnitPrice()
+                        : DEFAULT_WATER_PRICE;
+
                 BigDecimal elecOld = prev != null && prev.getElectricity() != null
                         ? prev.getElectricity().getNewIndex()
                         : BigDecimal.ZERO;
-                BigDecimal elecPrice = prev != null && prev.getElectricity() != null
-                        && prev.getElectricity().getUnitPrice() != null
-                        && prev.getElectricity().getUnitPrice().compareTo(BigDecimal.ZERO) > 0
-                                ? prev.getElectricity().getUnitPrice()
-                                : DEFAULT_ELEC_PRICE;
-
                 BigDecimal waterOld = prev != null && prev.getWater() != null
                         ? prev.getWater().getNewIndex()
                         : BigDecimal.ZERO;
-                BigDecimal waterPrice = prev != null && prev.getWater() != null
-                        && prev.getWater().getUnitPrice() != null
-                        && prev.getWater().getUnitPrice().compareTo(BigDecimal.ZERO) > 0
-                                ? prev.getWater().getUnitPrice()
-                                : DEFAULT_WATER_PRICE;
 
-                elecResp = new MeterResponse(elecOld, null, elecPrice, BigDecimal.ZERO, BigDecimal.ZERO);
-                waterResp = new MeterResponse(waterOld, null, waterPrice, BigDecimal.ZERO, BigDecimal.ZERO);
+                elecResp = new MeterResponse(elecOld, null, areaElecPrice, BigDecimal.ZERO, BigDecimal.ZERO);
+                waterResp = new MeterResponse(waterOld, null, areaWaterPrice, BigDecimal.ZERO, BigDecimal.ZERO);
                 totalAmount = BigDecimal.ZERO;
             }
 
@@ -318,18 +354,55 @@ public class UtilityReadingService {
                     totalAmount));
         }
 
-        return new UtilitySheetResponse(month, year, items);
+        return new UtilitySheetResponse(month, year, sheetElecPrice, sheetWaterPrice, items);
     }
 
-    // 9. Lưu hàng loạt chỉ số điện nước theo kỳ (upsert cho từng phòng)
+    // 9. Cập nhật công thức đơn giá điện, nước theo khu trọ
+    @Transactional
+    public AreaResponse updateUtilityPrices(UtilityPricesRequest request) {
+        Area area = areaRepository.findById(request.areaId())
+                .orElseThrow(() -> new NotFoundException("Khu trọ không tồn tại!"));
+        area.setElecUnitPrice(request.elecUnitPrice());
+        area.setWaterUnitPrice(request.waterUnitPrice());
+        Area saved = areaRepository.save(area);
+        return areaMapper.toResponse(saved);
+    }
+
+    // 10. Lưu hàng loạt chỉ số điện nước theo kỳ (upsert cho từng phòng)
     @Transactional
     public UtilityBulkSaveResponse bulkSaveUtilities(UtilityBulkSaveRequest request) {
+        if (request.areaId() != null && (request.elecUnitPrice() != null || request.waterUnitPrice() != null)) {
+            Area area = areaRepository.findById(request.areaId())
+                    .orElseThrow(() -> new NotFoundException("Khu trọ không tồn tại!"));
+            if (request.elecUnitPrice() != null) {
+                area.setElecUnitPrice(request.elecUnitPrice());
+            }
+            if (request.waterUnitPrice() != null) {
+                area.setWaterUnitPrice(request.waterUnitPrice());
+            }
+            areaRepository.save(area);
+        }
+
         List<UtilityReadingResponse> savedItems = new ArrayList<>(request.readings().size());
 
         for (UtilityBulkItemRequest item : request.readings()) {
             UtilityReading existing = utilityReadingRepository
                     .findByRoomIdAndYearAndMonth(item.roomId(), request.year(), request.month())
                     .orElse(null);
+
+            MeterRequest elecReq = new MeterRequest(
+                    item.electricity().oldIndex(),
+                    item.electricity().newIndex(),
+                    item.electricity().unitPrice() != null
+                            ? item.electricity().unitPrice()
+                            : request.elecUnitPrice());
+
+            MeterRequest waterReq = new MeterRequest(
+                    item.water().oldIndex(),
+                    item.water().newIndex(),
+                    item.water().unitPrice() != null
+                            ? item.water().unitPrice()
+                            : request.waterUnitPrice());
 
             UtilityReadingRequest singleRequest = new UtilityReadingRequest(
                     null,
@@ -338,8 +411,8 @@ public class UtilityReadingService {
                     request.month(),
                     request.year(),
                     LocalDate.now(),
-                    item.electricity(),
-                    item.water(),
+                    elecReq,
+                    waterReq,
                     existing != null ? existing.getStatus() : UtilityReadingStatus.recorded,
                     item.notes());
 

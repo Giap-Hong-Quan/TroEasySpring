@@ -1,7 +1,9 @@
 import { apiClient } from "./apiclient.ts";
+import type { AreaResponse } from "../types/area.ts";
 import type {
     UtilityBulkSaveRequest,
     UtilityBulkSaveResponse,
+    UtilityPricesRequest,
     UtilitySheetParams,
     UtilitySheetResponse,
 } from "../types/utility.ts";
@@ -9,6 +11,7 @@ import type {
 export type {
     UtilityBulkSaveRequest,
     UtilityBulkSaveResponse,
+    UtilityPricesRequest,
     UtilitySheetParams,
     UtilitySheetResponse,
 };
@@ -18,6 +21,14 @@ export const getUtilitySheet = async (
     params: UtilitySheetParams
 ): Promise<UtilitySheetResponse> => {
     const response: any = await apiClient.get("/utilities/sheet", { params });
+    return response?.result || response?.data || response;
+};
+
+// Cập nhật đơn giá điện, nước mặc định cho khu trọ
+export const updateUtilityPrices = async (
+    data: UtilityPricesRequest
+): Promise<AreaResponse> => {
+    const response: any = await apiClient.patch("/utilities/prices", data);
     return response?.result || response?.data || response;
 };
 

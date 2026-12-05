@@ -16,8 +16,10 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.example.TroEasyAPI.common.ApiResponse;
+import com.example.TroEasyAPI.dto.areadto.AreaResponse;
 import com.example.TroEasyAPI.dto.utility.UtilityBulkSaveRequest;
 import com.example.TroEasyAPI.dto.utility.UtilityBulkSaveResponse;
+import com.example.TroEasyAPI.dto.utility.UtilityPricesRequest;
 import com.example.TroEasyAPI.dto.utility.UtilityReadingRequest;
 import com.example.TroEasyAPI.dto.utility.UtilityReadingResponse;
 import com.example.TroEasyAPI.dto.utility.UtilitySheetResponse;
@@ -67,7 +69,15 @@ public class UtilityReadingController {
         return ResponseEntity.ok(ApiResponse.success("Lấy bảng chỉ số điện nước thành công", sheet));
     }
 
-    // 4. Lưu hàng loạt chỉ số điện nước theo kỳ
+    // 4. Cập nhật công thức đơn giá điện nước theo khu
+    @PatchMapping("/prices")
+    public ResponseEntity<ApiResponse<AreaResponse>> updateUtilityPrices(
+            @Valid @RequestBody UtilityPricesRequest request) {
+        AreaResponse response = utilityReadingService.updateUtilityPrices(request);
+        return ResponseEntity.ok(ApiResponse.success("Cập nhật đơn giá điện nước thành công", response));
+    }
+
+    // 5. Lưu hàng loạt chỉ số điện nước theo kỳ
     @PostMapping("/bulk")
     public ResponseEntity<ApiResponse<UtilityBulkSaveResponse>> bulkSaveUtilities(
             @Valid @RequestBody UtilityBulkSaveRequest request) {

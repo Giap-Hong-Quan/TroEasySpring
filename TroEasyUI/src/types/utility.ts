@@ -42,6 +42,8 @@ export interface UtilitySheetItemResponse {
 export interface UtilitySheetResponse {
     month: number;
     year: number;
+    elecUnitPrice: number;
+    waterUnitPrice: number;
     items: UtilitySheetItemResponse[];
 }
 
@@ -49,6 +51,12 @@ export interface UtilitySheetParams {
     areaId?: number;
     month: number;
     year: number;
+}
+
+export interface UtilityPricesRequest {
+    areaId: number;
+    elecUnitPrice: number;
+    waterUnitPrice: number;
 }
 
 export interface UtilityBulkItemRequest {
@@ -59,6 +67,9 @@ export interface UtilityBulkItemRequest {
 }
 
 export interface UtilityBulkSaveRequest {
+    areaId?: number;
+    elecUnitPrice?: number;
+    waterUnitPrice?: number;
     month: number;
     year: number;
     readings: UtilityBulkItemRequest[];
