@@ -84,7 +84,7 @@ export default function CustomSelect({
       {/* Menu dropdown chuẩn phong cách TroEasy */}
       {isOpen && (
         <div
-          className={`absolute left-0 z-50 w-full min-w-[120px] rounded-xl border border-[#ffcfb5]/80 bg-white p-1.5 shadow-xl shadow-orange-950/10 transition-all animate-in fade-in zoom-in-95 ${
+          className={`absolute left-0 z-50 max-h-56 w-full min-w-[120px] overflow-y-auto rounded-xl border border-[#ffcfb5]/80 bg-white p-1.5 shadow-xl shadow-orange-950/10 transition-all animate-in fade-in zoom-in-95 ${
             isMedium ? "top-[46px]" : "top-10.5"
           }`}
         >

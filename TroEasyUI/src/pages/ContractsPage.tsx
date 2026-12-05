@@ -13,6 +13,7 @@ import {
 // Hooks, Components & Types của dự án TroEasy
 import AreaSearchDropdown from "../components/AreaSearchDropdown.tsx";
 import RoomSearchDropdown from "../components/RoomSearchDropdown.tsx";
+import ContractDetailModal from "../components/ContractDetailModal.tsx";
 import LoadingSpinner from "../components/LoadingSpinner.tsx";
 import { useContracts } from "../hooks/useContract.ts";
 import { useAreas } from "../hooks/useArea.ts";
@@ -21,9 +22,8 @@ import { useRooms } from "../hooks/useRoom.ts";
 import type { ContractResponse, ContractStatus } from "../types/contract.ts";
 import type { RoomResponse } from "../types/room.ts";
 
-// [TẠM COMMENT]: Các component modal chưa có trong dự án TroEasy, sẽ mở lại khi tạo Modal
+// [TẠM COMMENT]: Các component modal khác chưa dùng ở trang này
 // import CreateContractModal from "../components/CreateContractModal.tsx";
-// import ContractDetailModal from "../components/ContractDetailModal.tsx";
 
 const STATUS_TABS = [
   { value: "", label: "Tất cả" },
@@ -118,10 +118,7 @@ export default function ContractsPage() {
   const [selectedArea, setSelectedArea] = useState("");
   const [selectedRoom, setSelectedRoom] = useState("");
   const [statusTab, setStatusTab] = useState("");
-
-  // [TẠM COMMENT]: State mở Modal tạo & chi tiết hợp đồng (sẽ mở lại khi gắn Modal)
-  // const [isCreateOpen, setIsCreateOpen] = useState(false);
-  // const [selectedContract, setSelectedContract] = useState<ContractResponse | null>(null);
+  const [selectedContract, setSelectedContract] = useState<ContractResponse | null>(null);
 
   // 1. Lấy danh sách Hợp đồng, Khu vực & Phòng bằng hook chuẩn TroEasy
   const { data: contracts = [], isLoading, isError } = useContracts();
@@ -322,10 +319,7 @@ export default function ContractsPage() {
                   return (
                     <tr
                       key={c.id}
-                      onClick={() => {
-                        // [TẠM COMMENT]: Mở ContractDetailModal khi đã tạo
-                        // setSelectedContract(c);
-                      }}
+                      onClick={() => setSelectedContract(c)}
                       className="cursor-pointer transition-colors hover:bg-[#fffaf7]"
                     >
                       <td className="px-4 py-3.5">
@@ -416,21 +410,11 @@ export default function ContractsPage() {
         )}
       </div>
 
-      {/* [TẠM COMMENT]: Gắn Modal tạo & chi tiết hợp đồng sau khi hoàn thiện UI Modal */}
-      {/* <CreateContractModal
-        isOpen={isCreateOpen}
-        onClose={() => setIsCreateOpen(false)}
-        areas={areas}
-        rooms={rooms}
-        tenants={tenants}
-        busyRoomIds={busyRoomIds}
-      />
-
       <ContractDetailModal
         isOpen={Boolean(selectedContract)}
         onClose={() => setSelectedContract(null)}
         contract={selectedContract}
-      /> */}
+      />
     </div>
   );
 }

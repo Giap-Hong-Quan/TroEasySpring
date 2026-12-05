@@ -5,9 +5,9 @@ import {
   Phone,
   User,
   CreditCard,
-  ShieldCheck,
+  Building2,
   MapPin,
-  Home,
+  DoorOpen,
   Check,
   Crown,
 } from "lucide-react";
@@ -133,21 +133,21 @@ export default function CreateTenantModal({
       onClick={onClose}
     >
       <div
-        className="relative w-full max-w-[540px] rounded-[20px] border border-[#ebeaf2] bg-white shadow-2xl overflow-hidden transition-all"
+        className="relative w-full max-w-[540px] overflow-visible rounded-[24px] border border-[#e7e7ef] bg-white shadow-2xl transition-all"
         onClick={(event) => event.stopPropagation()}
       >
         {/* Header Modal */}
-        <div className="flex items-center justify-between border-b border-[#eeeff6] px-6 py-4.5 rounded-t-[20px] bg-white">
+        <div className="flex items-center justify-between rounded-t-[24px] border-b border-[#f0f0f6] bg-gradient-to-r from-[#fff5ef] via-[#fffaf7] to-white px-6 py-4">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#fff4ee] text-[#ff6d1b]">
-              <UserPlus size={20} />
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#ff6d1b] text-white shadow-xs">
+              <UserPlus size={19} />
             </div>
             <div>
-              <h2 className="text-base font-extrabold text-[#20243c]">
-                Thêm khách vào {roomName ? `Phòng ${roomName}` : "phòng"}
+              <h2 className="text-[16px] font-extrabold text-[#20243c]">
+                Thêm khách thuê
               </h2>
-              <p className="mt-0.5 text-xs text-[#8c92a6]">
-                {areaName} · Nhập hồ sơ khách cư trú mới
+              <p className="mt-0.5 text-[11.5px] font-medium text-[#7c8297]">
+                Nhập hồ sơ khách cư trú mới
               </p>
             </div>
           </div>
@@ -156,9 +156,9 @@ export default function CreateTenantModal({
             type="button"
             onClick={onClose}
             aria-label="Đóng"
-            className="flex h-8 w-8 items-center justify-center rounded-xl text-[#8c92a6] transition hover:bg-[#fff4ee] hover:text-[#ff6d1b] cursor-pointer"
+            className="flex h-8 w-8 items-center justify-center rounded-xl border border-[#e5e6ee] bg-white text-[#6f7489] transition hover:border-[#ffcfb5] hover:bg-[#fff4ee] hover:text-[#ff6d1b] cursor-pointer"
           >
-            <X size={18} />
+            <X size={16} />
           </button>
         </div>
 
@@ -170,25 +170,48 @@ export default function CreateTenantModal({
             </div>
           )}
 
-          {/* Khối gán phòng tự động */}
-          <div className="flex items-center justify-between rounded-2xl border border-[#ffcfb5] bg-[#fffbf9] p-3.5">
-            <div className="flex items-center gap-2.5">
-              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#fff4ee] text-[#ff6d1b]">
-                <Home size={15} />
-              </div>
-              <div>
-                <span className="text-[10px] font-bold uppercase tracking-wider text-[#ff6d1b]">
-                  Phòng chỉ định
-                </span>
-                <p className="mt-0.5 text-xs font-bold text-[#20243c]">
-                  {areaName} <span className="text-slate-400">›</span>{" "}
-                  <span className="text-[#ff6d1b]">Phòng {roomName}</span>
-                </p>
+          {/* Khu trọ & Phòng trọ (tự động gắn, không cho sửa) */}
+          <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+            <div>
+              <label className="mb-1.5 block text-xs font-bold text-[#3e435b]">
+                Khu trọ
+              </label>
+              <div className="relative">
+                <Building2
+                  size={15}
+                  className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#9da2b4]"
+                />
+                <input
+                  type="text"
+                  value={areaName}
+                  readOnly
+                  disabled
+                  className="h-10 w-full cursor-not-allowed rounded-[10px] border border-[#e5e6ee] bg-[#f6f7fb] pl-9.5 pr-3 text-[13px] font-semibold text-[#4b5168] outline-none"
+                />
               </div>
             </div>
-            <div className="flex items-center gap-1 rounded-full bg-white px-2.5 py-1 text-[11px] font-bold text-[#ff6d1b] shadow-2xs border border-[#ffcfb5]/60">
-              <ShieldCheck size={13} />
-              <span>Tự động gán</span>
+
+            <div>
+              <label className="mb-1.5 block text-xs font-bold text-[#3e435b]">
+                Phòng trọ
+              </label>
+              <div className="relative">
+                <DoorOpen
+                  size={15}
+                  className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#9da2b4]"
+                />
+                <input
+                  type="text"
+                  value={
+                    roomName
+                      ? `Phòng ${roomName}${room?.blockName ? ` · ${room.blockName}` : ""}`
+                      : ""
+                  }
+                  readOnly
+                  disabled
+                  className="h-10 w-full cursor-not-allowed rounded-[10px] border border-[#e5e6ee] bg-[#f6f7fb] pl-9.5 pr-3 text-[13px] font-semibold text-[#4b5168] outline-none"
+                />
+              </div>
             </div>
           </div>
 

@@ -189,9 +189,6 @@ export default function CustomDatePicker({
             {value ? formatDisplayDate(value) : placeholder}
           </span>
         </div>
-        <span className="text-[11px] font-bold text-[#ff6d1b] bg-[#fff4ee] px-2 py-0.5 rounded-md">
-          Chọn
-        </span>
       </button>
 
       {/* Popover Lịch chuẩn TroEasy */}

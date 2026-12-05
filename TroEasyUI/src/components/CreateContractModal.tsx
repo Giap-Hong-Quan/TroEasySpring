@@ -28,6 +28,25 @@ function formatDateInput(date: Date): string {
   return `${year}-${month}-${day}`;
 }
 
+function billingDayToDateStr(day: number | string, refDateStr?: string): string {
+  const numericDay = Math.min(Math.max(Number(day) || 5, 1), 31);
+  const now = new Date();
+  let year = now.getFullYear();
+  let month = now.getMonth() + 1;
+  if (refDateStr) {
+    const parts = refDateStr.split("-").map(Number);
+    if (parts.length === 3 && !parts.some(Number.isNaN)) {
+      year = parts[0];
+      month = parts[1];
+    }
+  }
+  const daysInMonth = new Date(year, month, 0).getDate();
+  if (numericDay > daysInMonth) {
+    month = 12;
+  }
+  return `${year}-${String(month).padStart(2, "0")}-${String(numericDay).padStart(2, "0")}`;
+}
+
 function getTodayString(): string {
   return formatDateInput(new Date());
 }
@@ -139,15 +158,6 @@ export default function CreateContractModal({
     [sortedTenants]
   );
 
-  const billingDayOptions = useMemo(
-    () =>
-      Array.from({ length: 28 }, (_, i) => {
-        const day = String(i + 1);
-        return { value: day, label: `Ngày ${day} hàng tháng` };
-      }),
-    []
-  );
-
   const statusOptions = [
     { value: "active", label: "Đang hiệu lực" },
     { value: "draft", label: "Bản nháp" },
@@ -232,18 +242,18 @@ export default function CreateContractModal({
       onClick={onClose}
     >
       <div
-        className="w-full max-w-[540px] overflow-hidden rounded-[24px] border border-[#e7e7ef] bg-white shadow-2xl"
+        className="w-full max-w-[540px] overflow-visible rounded-[24px] border border-[#e7e7ef] bg-white shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="relative flex items-center justify-between border-b border-[#f0f0f6] bg-gradient-to-r from-[#fff5ef] via-[#fffaf7] to-white px-6 py-4">
+        <div className="relative flex items-center justify-between rounded-t-[24px] border-b border-[#f0f0f6] bg-gradient-to-r from-[#fff5ef] via-[#fffaf7] to-white px-6 py-4">
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#ff6d1b] text-white shadow-xs">
               <FilePlus2 size={19} />
             </div>
             <div>
               <h2 className="text-[16px] font-extrabold text-[#20243c]">
-                Tạo hợp đồng thuê phòng
+                Tạo hợp đồng
               </h2>
               <p className="mt-0.5 flex items-center gap-1.5 text-[11.5px] font-medium text-[#7c8297]">
                 <Building2 size={12} className="text-[#ff6d1b]" />
@@ -309,38 +319,24 @@ export default function CreateContractModal({
               />
             </div>
 
-            {/* Trạng thái */}
+            {/* Người đại diện */}
             <div>
               <label className="mb-1 flex items-center gap-1 text-[11.5px] font-bold text-[#3f445c]">
-                <ShieldCheck size={12} className="text-[#ff6d1b]" />
-                Trạng thái hợp đồng
+                <UserCheck size={12} className="text-[#ff6d1b]" />
+                Người đại diện <span className="text-rose-500">*</span>
               </label>
               <CustomSelect
-                size="md"
-                value={status}
-                onChange={(val) => setStatus(val as ContractStatus)}
-                options={statusOptions}
+                size="sm"
+                value={tenantId}
+                onChange={setTenantId}
+                options={tenantOptions}
+                placeholder={
+                  sortedTenants.length > 0
+                    ? "Chọn khách đứng tên..."
+                    : "Chưa có khách trong phòng"
+                }
               />
             </div>
-          </div>
-
-          {/* Người đại diện ký hợp đồng */}
-          <div>
-            <label className="mb-1 flex items-center gap-1 text-[11.5px] font-bold text-[#3f445c]">
-              <UserCheck size={12} className="text-[#ff6d1b]" />
-              Người đại diện hợp đồng <span className="text-rose-500">*</span>
-            </label>
-            <CustomSelect
-              size="md"
-              value={tenantId}
-              onChange={setTenantId}
-              options={tenantOptions}
-              placeholder={
-                sortedTenants.length > 0
-                  ? "Chọn khách đứng tên..."
-                  : "Chưa có khách trong phòng"
-              }
-            />
           </div>
 
           {/* Thời hạn hợp đồng */}
@@ -351,7 +347,7 @@ export default function CreateContractModal({
                 Ngày bắt đầu <span className="text-rose-500">*</span>
               </label>
               <CustomDatePicker
-                size="md"
+                size="sm"
                 value={startDate}
                 onChange={(nextStart) => {
                   setStartDate(nextStart);
@@ -368,15 +364,15 @@ export default function CreateContractModal({
                 Ngày kết thúc <span className="text-rose-500">*</span>
               </label>
               <CustomDatePicker
-                size="md"
+                size="sm"
                 value={endDate}
                 onChange={setEndDate}
               />
             </div>
           </div>
 
-          {/* Giá thuê, Tiền cọc, Ngày thu tiền */}
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          {/* Giá thuê & Tiền cọc */}
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
               <label className="mb-1 flex items-center gap-1 text-[11.5px] font-bold text-[#3f445c]">
                 <Banknote size={12} className="text-[#ff6d1b]" />
@@ -406,16 +402,38 @@ export default function CreateContractModal({
                 className="h-9 w-full rounded-xl border border-[#e5e6ee] bg-[#fafbfe] px-3 text-[12.5px] font-semibold text-[#20243c] outline-none transition focus:border-[#ff6d1b] focus:bg-white focus:ring-2 focus:ring-[#ff6d1b]/15"
               />
             </div>
+          </div>
 
+          {/* Ngày thu tiền & Trạng thái */}
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
-              <label className="mb-1 block text-[11.5px] font-bold text-[#3f445c]">
+              <label className="mb-1 flex items-center gap-1 text-[11.5px] font-bold text-[#3f445c]">
+                <Calendar size={12} className="text-[#ff6d1b]" />
                 Ngày thu tiền
               </label>
+              <CustomDatePicker
+                size="sm"
+                placement="top"
+                value={billingDayToDateStr(billingDay, startDate)}
+                onChange={(dateStr) => {
+                  const pickedDay = Number(dateStr.split("-")[2]);
+                  if (!Number.isNaN(pickedDay) && pickedDay >= 1 && pickedDay <= 31) {
+                    setBillingDay(String(pickedDay));
+                  }
+                }}
+              />
+            </div>
+
+            <div>
+              <label className="mb-1 flex items-center gap-1 text-[11.5px] font-bold text-[#3f445c]">
+                <ShieldCheck size={12} className="text-[#ff6d1b]" />
+                Trạng thái
+              </label>
               <CustomSelect
-                size="md"
-                value={billingDay}
-                onChange={setBillingDay}
-                options={billingDayOptions}
+                size="sm"
+                value={status}
+                onChange={(val) => setStatus(val as ContractStatus)}
+                options={statusOptions}
               />
             </div>
           </div>
@@ -424,7 +442,7 @@ export default function CreateContractModal({
           <div>
             <label className="mb-1 flex items-center gap-1 text-[11.5px] font-bold text-[#3f445c]">
               <FileText size={12} className="text-[#ff6d1b]" />
-              Ghi chú hợp đồng
+              Ghi chú
             </label>
             <textarea
               rows={2}

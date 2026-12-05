@@ -28,7 +28,7 @@ import {
   Tv,
   Box,
   FilePlus2,
-  FileCheck2,
+  Eye,
   FileText,
 } from "lucide-react";
 
@@ -39,6 +39,7 @@ import { useContracts } from "../hooks/useContract.ts";
 import { useBlocksByArea } from "../hooks/useBlock.ts";
 import CreateTenantModal from "./CreateTenantModal.tsx";
 import CreateContractModal from "./CreateContractModal.tsx";
+import ContractDetailModal from "./ContractDetailModal.tsx";
 import LoadingSpinner from "./LoadingSpinner.tsx";
 import type { RoomResponse, RoomStatus } from "../types/room.ts";
 import type { AreaResponse } from "../types/area.ts";
@@ -210,6 +211,7 @@ export default function RoomDetailModal({
   const [isConfirmDeleteOpen, setIsConfirmDeleteOpen] = useState(false);
   const [isAddTenantOpen, setIsAddTenantOpen] = useState(false);
   const [isCreateContractOpen, setIsCreateContractOpen] = useState(false);
+  const [isContractDetailOpen, setIsContractDetailOpen] = useState(false);
 
   // Khóa cuộn trang và lắng nghe phím ESC để đóng
   useEffect(() => {
@@ -217,6 +219,8 @@ export default function RoomDetailModal({
       if (e.key === "Escape") {
         if (isConfirmDeleteOpen) {
           setIsConfirmDeleteOpen(false);
+        } else if (isContractDetailOpen) {
+          setIsContractDetailOpen(false);
         } else if (isCreateContractOpen) {
           setIsCreateContractOpen(false);
         } else if (isAddTenantOpen) {
@@ -234,7 +238,7 @@ export default function RoomDetailModal({
       document.body.style.overflow = "";
       window.removeEventListener("keydown", handleKeyDown);
     };
-  }, [isOpen, onClose, isConfirmDeleteOpen, isAddTenantOpen, isCreateContractOpen]);
+  }, [isOpen, onClose, isConfirmDeleteOpen, isAddTenantOpen, isCreateContractOpen, isContractDetailOpen]);
 
   // Reset & đồng bộ state khi mở hoặc phòng thay đổi
   useEffect(() => {
@@ -450,23 +454,22 @@ export default function RoomDetailModal({
                 <div className="flex items-center gap-2">
                   <button
                     type="button"
-                    disabled={hasContract}
                     onClick={() => {
-                      if (!hasContract) setIsCreateContractOpen(true);
+                      if (hasContract) {
+                        setIsContractDetailOpen(true);
+                      } else {
+                        setIsCreateContractOpen(true);
+                      }
                     }}
                     title={
                       existingContract
-                        ? `Phòng đã có hợp đồng ${existingContract.contractNumber}`
+                        ? `Xem chi tiết hợp đồng ${existingContract.contractNumber}`
                         : "Tạo hợp đồng cho phòng này"
                     }
-                    className={`inline-flex h-7.5 items-center gap-1 rounded-lg border px-2.5 text-[11.5px] font-semibold transition ${
-                      hasContract
-                        ? "cursor-not-allowed border-[#e5e6ee] bg-[#f3f4f8] text-[#9aa0b4]"
-                        : "cursor-pointer border-[#ffcfb5] bg-[#fff7f2] text-[#ff6d1b] hover:bg-[#ffede2] active:scale-95"
-                    }`}
+                    className="inline-flex h-7.5 items-center gap-1 rounded-lg border border-[#ffcfb5] bg-[#fff7f2] px-2.5 text-[11.5px] font-semibold text-[#ff6d1b] transition hover:bg-[#ffede2] active:scale-95 cursor-pointer"
                   >
-                    {hasContract ? <FileCheck2 size={12} /> : <FilePlus2 size={12} />}
-                    {hasContract ? "Đã có hợp đồng" : "Tạo hợp đồng"}
+                    {hasContract ? <Eye size={12} /> : <FilePlus2 size={12} />}
+                    {hasContract ? "Xem hợp đồng" : "Tạo hợp đồng"}
                   </button>
 
                   <button
@@ -915,6 +918,13 @@ export default function RoomDetailModal({
         room={currentRoom}
         area={area}
         tenants={sortedTenants}
+      />
+
+      {/* ================= MODAL XEM CHI TIẾT HỢP ĐỒNG ================= */}
+      <ContractDetailModal
+        isOpen={isContractDetailOpen}
+        onClose={() => setIsContractDetailOpen(false)}
+        contract={existingContract}
       />
     </>
   );
