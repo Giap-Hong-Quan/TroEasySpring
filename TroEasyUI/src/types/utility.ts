@@ -25,6 +25,7 @@ export interface UtilitySheetItemResponse {
     roomId: number;
     roomCode: string;
     roomStatus: RoomStatus;
+    roomPrice?: number | null;
     areaId: number;
     areaName: string;
     row?: string | null;
@@ -37,6 +38,7 @@ export interface UtilitySheetItemResponse {
     electricity: MeterResponse;
     water: MeterResponse;
     totalAmount: number;
+    notes?: string | null;
 }
 
 export interface UtilitySheetResponse {

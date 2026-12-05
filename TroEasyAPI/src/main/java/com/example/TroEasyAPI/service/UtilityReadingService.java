@@ -334,10 +334,18 @@ public class UtilityReadingService {
                 totalAmount = BigDecimal.ZERO;
             }
 
+            BigDecimal resolvedRoomPrice = current != null && current.getContract() != null
+                    ? current.getContract().getRentalPrice()
+                    : (contract != null ? contract.getRentalPrice() : room.getPrice());
+            String resolvedNotes = current != null && current.getNotes() != null
+                    ? current.getNotes()
+                    : "";
+
             items.add(new UtilitySheetItemResponse(
                     room.getId(),
                     room.getName(),
                     room.getStatus(),
+                    resolvedRoomPrice,
                     room.getArea().getId(),
                     room.getArea().getName(),
                     room.getBlock() != null ? room.getBlock().getName() : null,
@@ -351,7 +359,8 @@ public class UtilityReadingService {
                     prevPeriod,
                     elecResp,
                     waterResp,
-                    totalAmount));
+                    totalAmount,
+                    resolvedNotes));
         }
 
         return new UtilitySheetResponse(month, year, sheetElecPrice, sheetWaterPrice, items);

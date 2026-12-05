@@ -7,6 +7,7 @@ import {
   Trash2,
   AlertTriangle,
   ReceiptText,
+  FileSpreadsheet,
 } from "lucide-react";
 
 // Hooks React Query của dự án TroEasy
@@ -21,6 +22,7 @@ import type { RoomResponse, RoomStatus } from "../types/room.ts";
 
 import AreaExpenseModal from "./AreaExpenseModal.tsx";
 import AreaUtilityModal from "./AreaUtilityModal.tsx";
+import AreaExportExcelModal from "./AreaExportExcelModal.tsx";
 
 const ROOM_STATUS: Record<
   RoomStatus,
@@ -107,6 +109,7 @@ export default function AreaRoomCard({
 
   const [isExpenseModalOpen, setIsExpenseModalOpen] = useState(false);
   const [isUtilityModalOpen, setIsUtilityModalOpen] = useState(false);
+  const [isExportExcelOpen, setIsExportExcelOpen] = useState(false);
 
   // Thống kê số lượng phòng theo từng trạng thái
   const statusCounts = useMemo(() => {
@@ -231,6 +234,13 @@ export default function AreaRoomCard({
             className="inline-flex h-8 items-center justify-center gap-1 rounded-[8px] border border-[#e5e6ef] bg-white px-2.5 text-[11.5px] font-semibold text-[#474c66] transition-colors hover:border-[#ffcfb5] hover:bg-[#fff7f2] hover:text-[#ff6d1b] cursor-pointer"
           >
             <Zap size={12} className="text-[#ff6d1b]" /> Nhập điện nước
+          </button>
+          <button
+            type="button"
+            onClick={() => setIsExportExcelOpen(true)}
+            className="inline-flex h-8 items-center justify-center gap-1 rounded-[8px] border border-emerald-200 bg-emerald-50/70 px-2.5 text-[11.5px] font-semibold text-emerald-700 transition-colors hover:border-emerald-300 hover:bg-emerald-100/80 cursor-pointer"
+          >
+            <FileSpreadsheet size={12} className="text-emerald-600" /> Xuất Excel
           </button>
 
           <button
@@ -525,6 +535,13 @@ export default function AreaRoomCard({
         isOpen={isUtilityModalOpen}
         onClose={() => setIsUtilityModalOpen(false)}
         area={area}
+      />
+
+      <AreaExportExcelModal
+        isOpen={isExportExcelOpen}
+        onClose={() => setIsExportExcelOpen(false)}
+        area={area}
+        rooms={rooms}
       />
     </section>
   );

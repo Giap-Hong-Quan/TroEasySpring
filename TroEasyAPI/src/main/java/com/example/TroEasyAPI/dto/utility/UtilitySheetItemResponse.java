@@ -9,6 +9,7 @@ public record UtilitySheetItemResponse(
         Long roomId,
         String roomCode,
         RoomStatus roomStatus,
+        BigDecimal roomPrice,
         Long areaId,
         String areaName,
         String row,
@@ -20,5 +21,6 @@ public record UtilitySheetItemResponse(
         PrevPeriodResponse prevPeriod,
         MeterResponse electricity,
         MeterResponse water,
-        BigDecimal totalAmount
+        BigDecimal totalAmount,
+        String notes
 ) {}
